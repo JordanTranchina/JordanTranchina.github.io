@@ -270,6 +270,677 @@
   .jt-theme a.jt-button-secondary {
     color: var(--jt-accent);
   }
+
+  /* Interactive Stash demo */
+  .jt-demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+  }
+
+  .jt-demo-header .jt-stash-h2 {
+    margin-bottom: 0;
+  }
+
+  .jt-demo-subtitle {
+    font-size: 13px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  .jt-demo-card {
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 14px;
+    background: oklch(0.19 0.015 70);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+  }
+
+  .jt-demo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 540px;
+  }
+
+  @media (min-width: 900px) {
+    .jt-demo-grid {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+
+  .jt-demo-library {
+    display: flex;
+    flex-direction: column;
+    background: oklch(0.185 0.015 70);
+    border-bottom: 1px solid var(--jt-border-soft);
+  }
+
+  @media (min-width: 900px) {
+    .jt-demo-library {
+      border-bottom: none;
+      border-right: 1px solid var(--jt-border-soft);
+    }
+  }
+
+  .jt-demo-library-controls {
+    padding: 16px;
+    border-bottom: 1px solid var(--jt-border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .jt-demo-library-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .jt-demo-library-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-demo-library-count {
+    font-size: 12px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  .jt-demo-input {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.14 0.013 70);
+    color: var(--jt-text);
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .jt-demo-input::placeholder {
+    color: var(--jt-text-mutedmore);
+  }
+
+  .jt-demo-input:focus {
+    border-color: var(--jt-accent);
+  }
+
+  .jt-demo-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .jt-demo-filter-tab {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jt-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jt-demo-filter-tab:hover {
+    color: var(--jt-text);
+    background: oklch(0.24 0.016 70);
+  }
+
+  .jt-demo-filter-tab.is-active {
+    color: var(--jt-accent);
+    background: rgba(217, 138, 85, 0.16);
+    border-color: rgba(217, 138, 85, 0.42);
+  }
+
+  .jt-demo-quicksave {
+    display: flex;
+    gap: 8px;
+  }
+
+  .jt-demo-quicksave .jt-demo-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .jt-demo-save-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.24 0.016 70);
+    color: var(--jt-text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jt-demo-save-btn:hover {
+    background: oklch(0.29 0.018 70);
+    border-color: var(--jt-border);
+  }
+
+  .jt-demo-list {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 360px;
+  }
+
+  @media (min-width: 900px) {
+    .jt-demo-list {
+      max-height: 410px;
+    }
+  }
+
+  .jt-demo-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .jt-demo-scroll::-webkit-scrollbar-track {
+    background: oklch(0.16 0.014 70);
+  }
+
+  .jt-demo-scroll::-webkit-scrollbar-thumb {
+    background: var(--jt-border-soft);
+    border-radius: 999px;
+  }
+
+  .jt-demo-item {
+    width: 100%;
+    text-align: left;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.155 0.014 70);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jt-demo-item:hover {
+    background: oklch(0.22 0.016 70);
+  }
+
+  .jt-demo-item.is-selected {
+    background: oklch(0.23 0.018 70);
+    border-color: rgba(217, 138, 85, 0.65);
+  }
+
+  .jt-demo-item.is-archived {
+    opacity: 0.72;
+  }
+
+  .jt-demo-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .jt-demo-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+  }
+
+  .jt-demo-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  .jt-demo-archived-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.22 0.015 70);
+    color: var(--jt-text-muted);
+    font-size: 10px;
+  }
+
+  .jt-demo-item-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--jt-text);
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .jt-demo-item-source {
+    font-size: 12px;
+    color: var(--jt-text-mutedmore);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jt-demo-empty {
+    font-size: 13px;
+    color: var(--jt-text-mutedmore);
+    text-align: center;
+    padding: 20px 12px;
+  }
+
+  .jt-demo-reader-pane {
+    display: flex;
+    flex-direction: column;
+    background: oklch(0.155 0.013 70);
+  }
+
+  .jt-demo-toolbar {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--jt-border-soft);
+    background: oklch(0.18 0.015 70);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .jt-demo-view-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 8px;
+    background: oklch(0.14 0.013 70);
+    border: 1px solid var(--jt-border-soft);
+  }
+
+  .jt-demo-view-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jt-text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .jt-demo-view-btn:hover {
+    color: var(--jt-text);
+  }
+
+  .jt-demo-view-btn.is-active {
+    background: oklch(0.25 0.017 70);
+    color: var(--jt-text);
+  }
+
+  .jt-demo-reader-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .jt-demo-reader-controls.is-hidden,
+  .is-hidden {
+    display: none;
+  }
+
+  .jt-demo-ctrl-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.2 0.015 70);
+    color: var(--jt-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jt-demo-ctrl-btn:hover:not(:disabled) {
+    background: oklch(0.26 0.017 70);
+    color: var(--jt-text);
+  }
+
+  .jt-demo-ctrl-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .jt-demo-ctrl-btn.jt-demo-highlight-btn {
+    border-color: rgba(217, 138, 85, 0.45);
+    background: rgba(217, 138, 85, 0.12);
+    color: var(--jt-accent);
+  }
+
+  .jt-demo-ctrl-btn.jt-demo-highlight-btn:hover,
+  .jt-demo-ctrl-btn.jt-demo-highlight-btn.is-active {
+    background: rgba(217, 138, 85, 0.24);
+    color: var(--jt-text);
+  }
+
+  .jt-demo-ctrl-btn.is-active:not(.jt-demo-highlight-btn) {
+    border-color: var(--jt-border);
+    background: oklch(0.28 0.018 70);
+    color: var(--jt-text);
+  }
+
+  .jt-demo-reader-body {
+    flex: 1;
+    padding: 28px 24px;
+    overflow-y: auto;
+    max-height: 400px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-demo-reader-body {
+      padding: 32px;
+    }
+  }
+
+  .jt-demo-article-meta {
+    font-size: 12px;
+    color: var(--jt-text-mutedmore);
+    margin-bottom: 10px;
+  }
+
+  .jt-demo-archived-inline {
+    color: var(--jt-accent);
+    font-weight: 500;
+  }
+
+  .jt-demo-article-title {
+    font-size: 1.65em;
+    font-weight: 500;
+    color: var(--jt-text);
+    line-height: 1.25;
+    margin-bottom: 18px;
+  }
+
+  .jt-demo-reader-p {
+    line-height: 1.72;
+    color: var(--jt-text-muted);
+    margin-bottom: 16px;
+  }
+
+  .jt-demo-reader-p:last-child {
+    margin-bottom: 0;
+  }
+
+  .jt-demo-mark {
+    background: rgba(217, 138, 85, 0.24);
+    color: var(--jt-text);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  /* Listen Later tab */
+  .jt-demo-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+    margin-bottom: 8px;
+  }
+
+  .jt-demo-listen-title {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--jt-text);
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+
+  .jt-demo-listen-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--jt-text-muted);
+    margin-bottom: 20px;
+  }
+
+  .jt-demo-subblock + .jt-demo-subblock {
+    margin-top: 18px;
+  }
+
+  .jt-demo-subblock-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jt-text-mutedmore);
+    margin-bottom: 8px;
+  }
+
+  .jt-demo-chapters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-demo-chapters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .jt-demo-chapter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border-soft);
+    background: oklch(0.19 0.015 70);
+    color: var(--jt-text-muted);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .jt-demo-chapter:hover {
+    background: oklch(0.23 0.016 70);
+  }
+
+  .jt-demo-chapter.is-active {
+    border-color: rgba(217, 138, 85, 0.6);
+    background: rgba(217, 138, 85, 0.12);
+    color: var(--jt-text);
+  }
+
+  .jt-demo-chapter-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--jt-accent);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .jt-demo-chapter-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .jt-demo-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .jt-demo-dialogue-line {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: oklch(0.185 0.014 70);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .jt-demo-dialogue-line:hover {
+    background: oklch(0.21 0.015 70);
+  }
+
+  .jt-demo-dialogue-line.is-active {
+    border-color: rgba(217, 138, 85, 0.45);
+    background: rgba(217, 138, 85, 0.1);
+  }
+
+  .jt-demo-speaker {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+    margin-bottom: 3px;
+  }
+
+  .jt-demo-dialogue-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--jt-text-muted);
+  }
+
+  /* Bottom audio preview bar */
+  .jt-demo-audio-bar {
+    padding: 14px 20px;
+    border-top: 1px solid var(--jt-border-soft);
+    background: oklch(0.19 0.015 70);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .jt-demo-play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: none;
+    background: var(--jt-accent);
+    color: oklch(0.14 0.013 70);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .jt-demo-play-btn:hover {
+    opacity: 0.9;
+    transform: scale(1.03);
+  }
+
+  .jt-demo-audio-track {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .jt-demo-audio-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .jt-demo-audio-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--jt-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jt-demo-audio-time {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--jt-text-mutedmore);
+    flex-shrink: 0;
+  }
+
+  .jt-demo-scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--jt-accent) 0%,
+      var(--jt-accent) var(--jt-progress, 27%),
+      oklch(0.27 0.017 70) var(--jt-progress, 27%),
+      oklch(0.27 0.017 70) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    display: block;
+  }
+
+  .jt-demo-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--jt-text);
+    border: 2px solid var(--jt-accent);
+    cursor: pointer;
+  }
+
+  .jt-demo-scrubber::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--jt-text);
+    border: 2px solid var(--jt-accent);
+    cursor: pointer;
+  }
+
+  /* STAR narrative */
+  .jt-star-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 24px;
+  }
+
+  .jt-star-h3 {
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--jt-accent);
+    margin-bottom: 8px;
+  }
+
+  .jt-stash-divider {
+    border-top: 1px solid var(--jt-border-soft);
+    padding-top: 48px;
+  }
+
+  .jt-stash-p code {
+    font-size: 0.88em;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: oklch(0.22 0.015 70);
+    border: 1px solid var(--jt-border-soft);
+    color: var(--jt-text);
+  }
 </style>
 
 <body class="jt-theme overscroll-y-none">
@@ -310,21 +981,142 @@
     </div>
   </div>
 
-  <!-- What it does -->
-  <div class="jt-sans jt-stash-section">
-    <h2 class="jt-serif jt-stash-h2">What Stash does</h2>
-    <ul class="jt-stash-list">
-      <li><strong>Save from anywhere.</strong> Use the Chrome or Firefox extension, a bookmarklet, the share sheet on iOS and Android, or paste a link in the web app.</li>
-      <li><strong>Read without clutter.</strong> Stash pulls out the article text so you get a clean reading view with themes, font sizes, search, folders, and tags.</li>
-      <li><strong>Keep highlights.</strong> Import Kindle highlights and CSV exports from other read-it-later apps.</li>
-      <li><strong>Save videos too.</strong> Save a YouTube link and Stash keeps its transcript next to your articles.</li>
-      <li><strong>Listen instead of read.</strong> Once a day, Stash can turn your recent saves into a two-host AI podcast, published as a private RSS feed.</li>
-      <li><strong>Works offline.</strong> The web app installs to your home screen and queues saves until you are back online.</li>
-    </ul>
-  </div>
+  <!-- Interactive Stash Demo -->
+  <section class="jt-sans jt-stash-section" id="interactive-demo" aria-label="Interactive Stash preview">
+    <div class="jt-demo-header">
+      <h2 class="jt-serif jt-stash-h2">Try Stash</h2>
+      <span class="jt-demo-subtitle">Interactive preview &middot; No login required</span>
+    </div>
+
+    <div class="jt-demo-card">
+      <div class="jt-demo-grid">
+        <!-- Left Pane: Saved Library -->
+        <aside class="jt-demo-library" aria-label="Saved library">
+          <div class="jt-demo-library-controls">
+            <div class="jt-demo-library-heading">
+              <span class="jt-demo-library-label">Saved Library</span>
+              <span class="jt-demo-library-count" id="stash-library-count">3 items</span>
+            </div>
+
+            <input
+              id="stash-demo-search"
+              class="jt-demo-input"
+              type="search"
+              placeholder="Search saves..."
+              aria-label="Search saved items"
+            />
+
+            <div class="jt-demo-filters" role="tablist" aria-label="Filter saved items">
+              <button type="button" class="jt-demo-filter-tab is-active" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button type="button" class="jt-demo-filter-tab" role="tab" aria-selected="false" data-filter="article">Articles</button>
+              <button type="button" class="jt-demo-filter-tab" role="tab" aria-selected="false" data-filter="youtube">YouTube</button>
+              <button type="button" class="jt-demo-filter-tab" role="tab" aria-selected="false" data-filter="highlight">Highlights</button>
+            </div>
+
+            <form class="jt-demo-quicksave" id="stash-quick-save-form">
+              <input
+                id="stash-quick-save-input"
+                class="jt-demo-input"
+                type="text"
+                placeholder="Paste a URL to try..."
+                aria-label="Paste a URL to save"
+              />
+              <button type="submit" class="jt-demo-save-btn">Save</button>
+            </form>
+          </div>
+
+          <div class="jt-demo-list jt-demo-scroll" id="stash-library-list"></div>
+        </aside>
+
+        <!-- Right Pane: Reader & Listen Later -->
+        <div class="jt-demo-reader-pane">
+          <div class="jt-demo-toolbar">
+            <div class="jt-demo-view-toggle" role="tablist" aria-label="Preview mode">
+              <button type="button" class="jt-demo-view-btn is-active" id="stash-view-reader-btn" role="tab" aria-selected="true">Reader</button>
+              <button type="button" class="jt-demo-view-btn" id="stash-view-listen-btn" role="tab" aria-selected="false">Listen Later</button>
+            </div>
+
+            <div class="jt-demo-reader-controls" id="stash-reader-controls">
+              <button type="button" class="jt-demo-ctrl-btn" id="stash-font-dec-btn" title="Decrease font size" aria-label="Decrease font size">A-</button>
+              <button type="button" class="jt-demo-ctrl-btn" id="stash-font-inc-btn" title="Increase font size" aria-label="Increase font size">A+</button>
+              <button type="button" class="jt-demo-ctrl-btn jt-demo-highlight-btn" id="stash-highlight-btn" aria-pressed="true">Highlighted</button>
+              <button type="button" class="jt-demo-ctrl-btn" id="stash-archive-btn" aria-pressed="false">Archive</button>
+            </div>
+          </div>
+
+          <div class="jt-demo-reader-body jt-demo-scroll" id="stash-reader-content"></div>
+
+          <div class="jt-demo-audio-bar">
+            <button type="button" class="jt-demo-play-btn" id="stash-audio-play-btn" aria-label="Play Daily Digest" aria-pressed="false">
+              <svg id="stash-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+              <svg id="stash-pause-icon" class="is-hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
+              </svg>
+            </button>
+            <div class="jt-demo-audio-track">
+              <div class="jt-demo-audio-meta">
+                <span class="jt-demo-audio-title">Daily Digest: Two-Host AI Podcast</span>
+                <span class="jt-demo-audio-time" id="stash-audio-time">01:14 / 04:30</span>
+              </div>
+              <input
+                type="range"
+                id="stash-audio-scrubber"
+                class="jt-demo-scrubber"
+                min="0"
+                max="270"
+                value="74"
+                aria-label="Seek Daily Digest podcast preview"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAR Story -->
+  <section class="jt-sans jt-stash-section" aria-labelledby="stash-star-heading">
+    <h2 class="jt-serif jt-stash-h2" id="stash-star-heading">How Stash Was Built</h2>
+    <div class="jt-star-list">
+      <article>
+        <h3 class="jt-serif jt-star-h3">Situation</h3>
+        <p class="jt-stash-p">
+          Read-it-later services like Pocket and Instapaper keep your reading list locked inside proprietary platforms where features sit behind subscriptions and exports are an afterthought. At the same time, YouTube&rsquo;s system-managed Watch Later playlist is not exposed through any official API, leaving saved videos cut off from the rest of a personal reading queue unless you resort to scraping.
+        </p>
+      </article>
+
+      <article>
+        <h3 class="jt-serif jt-star-h3">Task</h3>
+        <p class="jt-stash-p">
+          Build a free, self-hosted, offline-capable read-it-later Progressive Web App where you own your database, can save articles, highlights, and YouTube links from any device, and can safely share the deployment with invited testers using multi-user isolation on Supabase&rsquo;s free tier.
+        </p>
+      </article>
+
+      <article>
+        <h3 class="jt-serif jt-star-h3">Action</h3>
+        <p class="jt-stash-p">
+          I built the web app (<code>web/</code>) in vanilla JavaScript, HTML, and CSS as an installable PWA alongside Manifest V3 extensions for Chrome (<code>extension/</code>) and Firefox (<code>extension-firefox/</code>), a universal bookmarklet, and an iOS Shortcut. On the backend, Supabase PostgreSQL provides full-text search, Row Level Security so each account sees only its own saves, and an invite-only sign-up trigger backed by an <code>allowed_emails</code> table.
+        </p>
+        <p class="jt-stash-p">
+          For audio and video, a daily GitHub Action runs <code>podcast/youtube_sync.py</code> against an unlisted YouTube playlist via YouTube Data API v3 and <code>podcast/extract.py</code> to pull video transcripts with <code>youtube-transcript-api</code> and cache them onto each save. An LLM then scripts a two-host conversation from recent unarchived saves, Edge TTS voices the hosts, and the chaptered MP3 is published to a private RSS feed.
+        </p>
+      </article>
+
+      <article>
+        <h3 class="jt-serif jt-star-h3">Result</h3>
+        <p class="jt-stash-p">
+          Stash is live as an MIT-licensed, self-hostable deployment at
+          <a class="jt-inline-link" href="https://stash-lemon-zeta.vercel.app">stash-lemon-zeta.vercel.app</a>.
+          It delivers offline PWA reading with queued saves, Kindle highlight and CSV import from Pocket, Instapaper, and Omnivore, cached YouTube transcripts alongside saved articles, and private Listen Later RSS podcast feeds that play in any podcast app.
+        </p>
+      </article>
+    </div>
+  </section>
 
   <!-- Sign in with Google -->
-  <div class="jt-sans jt-stash-section">
+  <div class="jt-sans jt-stash-section jt-stash-divider">
     <h2 class="jt-serif jt-stash-h2">Signing in with Google</h2>
     <p class="jt-stash-p">
       Stash uses Google sign-in only to create your account and keep your library private to you. Stash asks Google for your name, email address,
@@ -392,6 +1184,7 @@
       document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
     }
   </script>
+  <script defer src="./demo.js"></script>
   <!-- Vercel Speed Insights -->
   <script type="module">
     import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
