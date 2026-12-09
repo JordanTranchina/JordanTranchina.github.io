@@ -9,6 +9,7 @@
   <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="/styles/jt-theme.css">
   <link rel="icon" href="/images/icon-logo-dark.svg">
   <meta name="description" content="Stash is a self-hosted read-it-later app. Save articles, highlights, and YouTube transcripts to your own library and read or listen to them later.">
   <meta property="og:title" content="Stash" />
@@ -21,256 +22,82 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-</head>
-<style>
-  html {
-    scroll-behavior: smooth;
-  }
-
-  :root {
-    --jt-bg: oklch(0.17 0.014 70);
-    --jt-bg-footer: oklch(0.1 0.012 70);
-    --jt-text: oklch(0.92 0.01 70);
-    --jt-text-muted: oklch(0.8 0.02 70);
-    --jt-text-mutedmore: oklch(0.6 0.02 70);
-    --jt-border: oklch(0.38 0.02 70);
-    --jt-border-soft: oklch(0.32 0.02 70);
-    --jt-card-bg: oklch(0.2 0.016 70);
-    --jt-accent: #d98a55;
-  }
-
-  body {
-    background: var(--jt-bg);
-    color: var(--jt-text);
-  }
-
-  .jt-serif {
-    font-family: "Newsreader", Georgia, serif;
-  }
-
-  .jt-sans {
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-  }
-
-  .jt-theme a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .jt-theme a:hover {
-    opacity: 0.75;
-  }
-
-  .jt-social-icon {
-    filter: invert(1) brightness(1.7);
-    opacity: 0.85;
-  }
-
-  .jt-social-icon:hover {
-    opacity: 1;
-  }
-
-  /* Nav */
-  .jt-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    z-index: 50;
-    background: var(--jt-bg);
-  }
-
-  .jt-nav-links {
-    display: none;
-  }
-
-  .jt-hamburger {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 24px;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 8px;
-  }
-
-  .jt-hamburger span {
-    height: 2px;
-    background: white;
-    display: block;
-  }
-
-  .jt-mobile-menu {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--jt-bg-footer);
-    z-index: 60;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-  }
-
-  .jt-mobile-menu.jt-open {
-    display: flex;
-  }
-
-  .jt-mobile-menu a {
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-    font-size: 24px;
-    color: var(--jt-text);
-    letter-spacing: 0.04em;
-  }
-
-  .jt-mobile-close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 28px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 8px;
-  }
-
-  @media (min-width: 640px) {
+  <style>
     .jt-nav {
-      height: 88px;
-      padding: 0 56px;
+      background: var(--jt-bg);
     }
 
-    .jt-nav-links {
-      display: flex;
-      gap: 40px;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: white;
+    /* Stash page */
+    .jt-stash-section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 56px;
+    }
+
+    .jt-stash-h2 {
+      font-size: 28px;
       font-weight: 500;
+      color: var(--jt-text);
+      margin-bottom: 16px;
     }
 
-    .jt-hamburger,
-    .jt-mobile-menu {
-      display: none !important;
+    .jt-stash-p {
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--jt-text-muted);
     }
-  }
 
-  /* Project cards */
-  .jt-project-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  @media (min-width: 768px) {
-    .jt-project-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .jt-stash-p + .jt-stash-p {
+      margin-top: 12px;
     }
-  }
 
-  .jt-project-card {
-    background: var(--jt-card-bg);
-    border: 1px solid var(--jt-border-soft);
-    border-radius: 12px;
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+    .jt-stash-list {
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--jt-text-muted);
+      list-style: disc;
+      padding-left: 22px;
+    }
 
-  .jt-theme a.jt-github-link,
-  .jt-github-link {
-    display: inline-flex;
-    align-items: center;
-    color: var(--jt-accent);
-    text-decoration: none;
-    transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
-  }
+    .jt-stash-list li + li {
+      margin-top: 8px;
+    }
 
-  .jt-theme a.jt-github-link:hover,
-  .jt-github-link:hover {
-    color: #e89c68;
-    opacity: 1;
-    transform: translateY(-1px);
-  }
+    .jt-theme a.jt-inline-link {
+      color: var(--jt-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
 
-  /* Stash page */
-  .jt-stash-section {
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 0 24px 56px;
-  }
+    .jt-button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
 
-  .jt-stash-h2 {
-    font-size: 28px;
-    font-weight: 500;
-    color: var(--jt-text);
-    margin-bottom: 16px;
-  }
+    .jt-theme a.jt-button {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid var(--jt-accent);
+    }
 
-  .jt-stash-p {
-    max-width: 720px;
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--jt-text-muted);
-  }
+    .jt-theme a.jt-button-primary {
+      background: var(--jt-accent);
+      color: #15120f;
+      color: var(--jt-accent-ink);
+    }
 
-  .jt-stash-p + .jt-stash-p {
-    margin-top: 12px;
-  }
-
-  .jt-stash-list {
-    max-width: 720px;
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--jt-text-muted);
-    list-style: disc;
-    padding-left: 22px;
-  }
-
-  .jt-stash-list li + li {
-    margin-top: 8px;
-  }
-
-  .jt-theme a.jt-inline-link {
-    color: var(--jt-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .jt-button-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-
-  .jt-theme a.jt-button {
-    display: inline-block;
-    padding: 12px 28px;
-    border-radius: 999px;
-    font-size: 15px;
-    font-weight: 500;
-    border: 1px solid var(--jt-accent);
-  }
-
-  .jt-theme a.jt-button-primary {
-    background: var(--jt-accent);
-    color: white;
-  }
-
-  .jt-theme a.jt-button-secondary {
-    color: var(--jt-accent);
-  }
-</style>
+    .jt-theme a.jt-button-secondary {
+      color: var(--jt-accent);
+    }
+  </style>
+</head>
 
 <body class="jt-theme overscroll-y-none">
   <!-- Navigation -->
@@ -305,7 +132,7 @@
       readable copy in your own library. Read it later on any device, or let Stash turn your saves into a short AI podcast you can play in any podcast app.
     </p>
     <div class="jt-button-row">
-      <a class="jt-button jt-button-primary" href="https://stash-lemon-zeta.vercel.app">Open Stash</a>
+      <a class="jt-button jt-button-primary jt-cta-primary" href="https://stash-lemon-zeta.vercel.app">Open Stash</a>
       <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/stash" target="_blank" rel="noopener">View the code on GitHub</a>
     </div>
   </div>
@@ -351,8 +178,8 @@
   <!-- Footer -->
   <div class="jt-sans"
     style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
-    <a href="mailto:jordan12522@gmail.com"
-      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+    <a href="mailto:jordan12522@gmail.com" class="jt-cta-primary"
+      style="padding: 16px 48px; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
       in touch</a>
     <div style="display: flex; gap: 24px; align-items: center;">
       <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
