@@ -21,147 +21,11 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-</head>
-<style>
-  html {
-    scroll-behavior: smooth;
-  }
-
-  :root {
-    --jt-bg: oklch(0.17 0.014 70);
-    --jt-bg-footer: oklch(0.1 0.012 70);
-    --jt-text: oklch(0.92 0.01 70);
-    --jt-text-muted: oklch(0.8 0.02 70);
-    --jt-text-mutedmore: oklch(0.6 0.02 70);
-    --jt-border: oklch(0.38 0.02 70);
-    --jt-border-soft: oklch(0.32 0.02 70);
-    --jt-card-bg: oklch(0.2 0.016 70);
-    --jt-accent: #d98a55;
-  }
-
-  body {
-    background: var(--jt-bg);
-    color: var(--jt-text);
-  }
-
-  .jt-serif {
-    font-family: "Newsreader", Georgia, serif;
-  }
-
-  .jt-sans {
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-  }
-
-  .jt-theme a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .jt-theme a:hover {
-    opacity: 0.75;
-  }
-
-  .jt-social-icon {
-    filter: invert(1) brightness(1.7);
-    opacity: 0.85;
-  }
-
-  .jt-social-icon:hover {
-    opacity: 1;
-  }
-
-  /* Nav */
-  .jt-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    z-index: 50;
-    background: var(--jt-bg);
-  }
-
-  .jt-nav-links {
-    display: none;
-  }
-
-  .jt-hamburger {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 24px;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 8px;
-  }
-
-  .jt-hamburger span {
-    height: 2px;
-    background: white;
-    display: block;
-  }
-
-  .jt-mobile-menu {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--jt-bg-footer);
-    z-index: 60;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-  }
-
-  .jt-mobile-menu.jt-open {
-    display: flex;
-  }
-
-  .jt-mobile-menu a {
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-    font-size: 24px;
-    color: var(--jt-text);
-    letter-spacing: 0.04em;
-  }
-
-  .jt-mobile-close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 28px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 8px;
-  }
-
-  @media (min-width: 640px) {
+  <link rel="stylesheet" href="/styles/site-shell.css">
+  <style>
     .jt-nav {
-      height: 88px;
-      padding: 0 56px;
+      background: var(--jt-bg);
     }
-
-    .jt-nav-links {
-      display: flex;
-      gap: 40px;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: white;
-      font-weight: 500;
-    }
-
-    .jt-hamburger,
-    .jt-mobile-menu {
-      display: none !important;
-    }
-  }
 
   /* Project cards */
   .jt-project-grid {
@@ -271,22 +135,24 @@
     color: var(--jt-accent);
   }
 </style>
+</head>
 
 <body class="jt-theme overscroll-y-none">
+  <a class="jt-skip-link" href="#main-content">Skip to main content</a>
   <!-- Navigation -->
-  <div class="jt-nav">
+  <header class="jt-nav">
     <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
-    <div class="jt-nav-links">
+    <nav class="jt-nav-links" aria-label="Primary">
       <a href="/">HOME</a>
       <a href="/projects.html">PROJECTS</a>
       <a href="mailto:jordan12522@gmail.com">CONTACT</a>
-    </div>
+    </nav>
     <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
       <span></span>
       <span></span>
       <span></span>
     </button>
-  </div>
+  </header>
 
   <div id="jtMobileMenu" class="jt-mobile-menu">
     <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
@@ -295,6 +161,7 @@
     <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
   </div>
 
+  <main id="main-content" tabindex="-1">
   <!-- Header -->
   <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 56px;">
     <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;"><a href="/projects.html">PASSION PROJECTS</a> / STASH</div>
@@ -347,9 +214,10 @@
       <a class="jt-inline-link" href="https://github.com/JordanTranchina/stash" target="_blank" rel="noopener">GitHub</a>.
     </p>
   </div>
+  </main>
 
   <!-- Footer -->
-  <div class="jt-sans"
+  <footer class="jt-sans"
     style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
     <a href="mailto:jordan12522@gmail.com"
       style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
@@ -374,7 +242,7 @@
     <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
       <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
     </div>
-  </div>
+  </footer>
 
   <!-- Script -->
   <script title="Copyright Date">
