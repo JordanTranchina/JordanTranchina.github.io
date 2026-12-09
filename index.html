@@ -226,6 +226,27 @@
   .jt-roll-btn:hover {
     opacity: 0.9;
   }
+
+  .typed-cursor {
+    opacity: 1;
+  }
+
+  .typed-cursor.typed-cursor--blink {
+    animation: typedjsBlink 0.7s infinite;
+  }
+
+  @keyframes typedjsBlink {
+    50% {
+      opacity: 0.0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typed-cursor,
+    .typed-cursor.typed-cursor--blink {
+      animation: none;
+    }
+  }
 </style>
 
 <body class="jt-theme overscroll-y-none">
@@ -352,21 +373,161 @@
   </div>
 
   <!-- Script -->
-  <script src="typed.js"></script>
   <script>
-    var typed = new Typed(".typed", {
-      strings: [
+    (function () {
+      var el = document.querySelector(".typed");
+      if (!el) return;
+
+      var strings = [
         "PRODUCT MANAGER",
         "DAD",
         "RUNNER",
         "HUSBAND"
-      ],
-      smartBackspace: false, // Default value
-      typeSpeed: 40,
-      backSpeed: 30,
-      loop: true,
-      loopCount: Infinity
-    });
+      ];
+      var TYPE_SPEED = 40;
+      var BACK_SPEED = 30;
+      var BACK_DELAY = 700;
+
+      var cursor = document.createElement("span");
+      cursor.className = "typed-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      cursor.textContent = "|";
+      if (el.parentNode) {
+        el.parentNode.insertBefore(cursor, el.nextSibling);
+      }
+
+      var stringIndex = 0;
+      var charIndex = 0;
+      var phase = "typing";
+      var timerId = null;
+
+      var isInViewport = true;
+      var isTabVisible = !document.hidden;
+      var reducedMotionQuery = typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+      var isReducedMotion = reducedMotionQuery ? reducedMotionQuery.matches : false;
+
+      function clearTimer() {
+        if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function setBlinking(blinking) {
+        cursor.classList.toggle("typed-cursor--blink", blinking);
+      }
+
+      function canRun() {
+        return !isReducedMotion && isInViewport && isTabVisible;
+      }
+
+      function applyReducedMotion() {
+        clearTimer();
+        cursor.style.display = "none";
+        setBlinking(false);
+        if (el.textContent !== strings[0]) {
+          el.textContent = strings[0];
+        }
+        stringIndex = 0;
+        charIndex = strings[0].length;
+        phase = "pausing";
+      }
+
+      function scheduleNext(delay) {
+        clearTimer();
+        if (!canRun()) return;
+        timerId = setTimeout(tick, delay);
+      }
+
+      function tick() {
+        timerId = null;
+        if (!canRun()) return;
+
+        var current = strings[stringIndex];
+        if (phase === "typing") {
+          setBlinking(false);
+          charIndex += 1;
+          el.textContent = current.slice(0, charIndex);
+          if (charIndex >= current.length) {
+            phase = "pausing";
+            setBlinking(true);
+            scheduleNext(BACK_DELAY);
+          } else {
+            scheduleNext(TYPE_SPEED);
+          }
+        } else if (phase === "pausing") {
+          phase = "backspacing";
+          setBlinking(false);
+          scheduleNext(BACK_SPEED);
+        } else {
+          setBlinking(false);
+          if (charIndex > 0) {
+            charIndex -= 1;
+            el.textContent = current.slice(0, charIndex);
+          }
+          if (charIndex === 0) {
+            stringIndex = (stringIndex + 1) % strings.length;
+            phase = "typing";
+            scheduleNext(TYPE_SPEED);
+          } else {
+            scheduleNext(BACK_SPEED);
+          }
+        }
+      }
+
+      function syncState() {
+        if (isReducedMotion) {
+          applyReducedMotion();
+          return;
+        }
+        cursor.style.display = "";
+        if (!canRun()) {
+          clearTimer();
+          setBlinking(false);
+          return;
+        }
+        if (timerId === null) {
+          if (phase === "pausing") {
+            setBlinking(true);
+            scheduleNext(BACK_DELAY);
+          } else if (phase === "backspacing") {
+            scheduleNext(BACK_SPEED);
+          } else {
+            scheduleNext(TYPE_SPEED);
+          }
+        }
+      }
+
+      if (reducedMotionQuery) {
+        var onMotionChange = function (event) {
+          isReducedMotion = event.matches;
+          syncState();
+        };
+        if (typeof reducedMotionQuery.addEventListener === "function") {
+          reducedMotionQuery.addEventListener("change", onMotionChange);
+        } else if (typeof reducedMotionQuery.addListener === "function") {
+          reducedMotionQuery.addListener(onMotionChange);
+        }
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        isTabVisible = !document.hidden;
+        syncState();
+      });
+
+      if (typeof IntersectionObserver === "function") {
+        var observer = new IntersectionObserver(function (entries) {
+          if (!entries || !entries.length) return;
+          isInViewport = entries[entries.length - 1].isIntersecting;
+          syncState();
+        });
+        observer.observe(el);
+      }
+
+      syncState();
+    })();
   </script>
   <!-- Vercel Speed Insights -->
   <script type="module">
