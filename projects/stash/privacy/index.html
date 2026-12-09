@@ -90,7 +90,8 @@
     }
 
     footer {
-      margin-top: 3.5rem;
+      max-width: 44rem;
+      margin: 3.5rem auto 0;
       padding-top: 1.5rem;
       border-top: 1px solid var(--border);
       color: var(--text-secondary);
@@ -129,31 +130,35 @@
 
     <h2>What is stored, and where</h2>
     <table>
-      <tr>
-        <th>Data</th>
-        <th>Where it goes</th>
-        <th>Why</th>
-      </tr>
-      <tr>
-        <td>Articles you save &mdash; URL, title, and extracted text &mdash; plus folders, tags, and reading progress</td>
-        <td>This instance's Supabase (Postgres) database</td>
-        <td>This is the core feature. Rows are private to your account, enforced by Postgres Row Level Security.</td>
-      </tr>
-      <tr>
-        <td>Your account (name, email, profile picture, session)</td>
-        <td>Supabase Auth</td>
-        <td>Identifies your account and keeps you signed in.</td>
-      </tr>
-      <tr>
-        <td>Anonymous usage events (e.g. &ldquo;save succeeded&rdquo;, &ldquo;search used&rdquo;)</td>
-        <td>PostHog, if configured for this instance</td>
-        <td>Understanding which features are used and diagnosing failures. No article URLs or content are included.</td>
-      </tr>
-      <tr>
-        <td>Error reports (stack traces)</td>
-        <td>Sentry, if configured for this instance</td>
-        <td>Diagnosing crashes in the app.</td>
-      </tr>
+      <thead>
+        <tr>
+          <th scope="col">Data</th>
+          <th scope="col">Where it goes</th>
+          <th scope="col">Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Articles you save &mdash; URL, title, and extracted text &mdash; plus folders, tags, and reading progress</td>
+          <td>This instance's Supabase (Postgres) database</td>
+          <td>This is the core feature. Rows are private to your account, enforced by Postgres Row Level Security.</td>
+        </tr>
+        <tr>
+          <td>Your account (name, email, profile picture, session)</td>
+          <td>Supabase Auth</td>
+          <td>Identifies your account and keeps you signed in.</td>
+        </tr>
+        <tr>
+          <td>Anonymous usage events (e.g. &ldquo;save succeeded&rdquo;, &ldquo;search used&rdquo;)</td>
+          <td>PostHog, if configured for this instance</td>
+          <td>Understanding which features are used and diagnosing failures. No article URLs or content are included.</td>
+        </tr>
+        <tr>
+          <td>Error reports (stack traces)</td>
+          <td>Sentry, if configured for this instance</td>
+          <td>Diagnosing crashes in the app.</td>
+        </tr>
+      </tbody>
     </table>
 
     <h2>What is never done</h2>
@@ -189,10 +194,11 @@
       or sent to the support email shown on the Google sign-in screen.
     </p>
 
-    <footer>
-      Stash &mdash; <a href="/projects/stash/">Stash home</a> &middot; <a href="https://stash-lemon-zeta.vercel.app">open the app</a>
-    </footer>
   </main>
+
+  <footer>
+    Stash &mdash; <a href="/projects/stash/">Stash home</a> &middot; <a href="https://stash-lemon-zeta.vercel.app">open the app</a>
+  </footer>
 </body>
 
 </html>
