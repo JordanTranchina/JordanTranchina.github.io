@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/trancal/privacy/">
+  <title>Privacy Policy — TranCal</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --text: #1f2937;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --primary: #6366f1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --bg-secondary: #1f2937;
+        --text: #f9fafb;
+        --text-secondary: #d1d5db;
+        --border: #374151;
+        --primary: #818cf8;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 3rem 1.25rem 5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 44rem;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 2.5rem 0 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .updated {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin: 0 0 2rem;
+    }
+
+    a { color: var(--primary); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { background: var(--bg-secondary); }
+
+    code {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1em 0.35em;
+      font-size: 0.9em;
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 19 December 2026</p>
+
+    <p>
+      TranCal is a self-hosted family wall calendar app. This instance is run by an
+      individual for private household use. There is no company behind it and no
+      commercial use of your data. This policy covers the TranCal web app and its
+      Google Calendar integration.
+    </p>
+
+    <h2>Signing in and calendar access</h2>
+    <p>
+      When an authorized household member connects a Google account, TranCal requests
+      your email address (to verify you are on the household allow-list) and read-only
+      access to Google Calendar (<code>https://www.googleapis.com/auth/calendar.readonly</code>).
+      TranCal never creates, modifies, or deletes Google Calendar events, and does not
+      request access to Gmail, Drive, contacts, or any other Google service.
+    </p>
+
+    <h2>What is stored, and where</h2>
+    <table>
+      <tr>
+        <th>Data</th>
+        <th>Where it goes</th>
+        <th>Why</th>
+      </tr>
+      <tr>
+        <td>Calendar list and synced event details (titles, times, locations, attendee names)</td>
+        <td>This instance's private Supabase (Postgres) database</td>
+        <td>Renders the household wall calendar and keeps events available when the display is offline.</td>
+      </tr>
+      <tr>
+        <td>Encrypted Google OAuth refresh and access tokens</td>
+        <td>This instance's private Supabase (Postgres) database</td>
+        <td>Refreshes upcoming calendar events automatically in the background without repeated sign-ins.</td>
+      </tr>
+      <tr>
+        <td>Display preferences (family member names, colors, and selected calendars)</td>
+        <td>This instance's private Supabase (Postgres) database</td>
+        <td>Customizes how events appear on the family screen.</td>
+      </tr>
+    </table>
+
+    <h2>What is never done</h2>
+    <ul>
+      <li>Your data is never sold, rented, or shared for advertising or any unrelated purpose.</li>
+      <li>Your data is never transferred to third parties except the hosting and database providers (Vercel and Supabase) acting solely to run this private instance.</li>
+      <li>Google user data is never used to train AI or machine learning models.</li>
+    </ul>
+
+    <h2>Google user data</h2>
+    <p>
+      TranCal's use and transfer of information received from Google APIs adheres to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+      including its Limited Use requirements. Calendar data is used exclusively to display
+      the household schedule on TranCal.
+    </p>
+
+    <h2>Revoking access and deletion</h2>
+    <p>
+      You can disconnect a Google account at any time from the TranCal connect page
+      (<code>/connect</code>) or by revoking TranCal's access in your
+      <a href="https://myaccount.google.com/permissions">Google Account permissions</a>.
+      Disconnecting removes the stored OAuth credentials and stops further syncing. To
+      request deletion of all stored calendar data, contact the maintainer below.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      This is an open-source personal project. Questions, issues, and data-deletion
+      requests can be filed at the project's GitHub repository:
+      <a href="https://github.com/JordanTranchina/TranCal">github.com/JordanTranchina/TranCal</a>,
+      or sent to <a href="mailto:jordan12522@gmail.com">jordan12522@gmail.com</a>.
+    </p>
+
+    <footer>
+      TranCal &mdash; <a href="/projects/trancal/">TranCal home</a> &middot; <a href="https://trancal.vercel.app">open the app</a>
+    </footer>
+  </main>
+</body>
+
+</html>

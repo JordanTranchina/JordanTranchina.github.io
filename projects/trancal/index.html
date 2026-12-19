@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/trancal/">
+  <title>TranCal | A self-hosted family wall calendar</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="TranCal is a self-hosted family wall calendar built for a 15-inch Skylight tablet, syncing Google Calendars with a clean, distraction-free display.">
+  <meta property="og:title" content="TranCal" />
+  <meta property="og:description" content="TranCal is a self-hosted family wall calendar built for a 15-inch Skylight tablet, syncing Google Calendars with a clean, distraction-free display." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/trancal/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    --jt-bg: oklch(0.17 0.014 70);
+    --jt-bg-footer: oklch(0.1 0.012 70);
+    --jt-text: oklch(0.92 0.01 70);
+    --jt-text-muted: oklch(0.8 0.02 70);
+    --jt-text-mutedmore: oklch(0.6 0.02 70);
+    --jt-border: oklch(0.38 0.02 70);
+    --jt-border-soft: oklch(0.32 0.02 70);
+    --jt-card-bg: oklch(0.2 0.016 70);
+    --jt-accent: #d98a55;
+  }
+
+  body {
+    background: var(--jt-bg);
+    color: var(--jt-text);
+  }
+
+  .jt-serif {
+    font-family: "Newsreader", Georgia, serif;
+  }
+
+  .jt-sans {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .jt-theme a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jt-theme a:hover {
+    opacity: 0.75;
+  }
+
+  .jt-social-icon {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.85;
+  }
+
+  .jt-social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Nav */
+  .jt-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 50;
+    background: var(--jt-bg);
+  }
+
+  .jt-nav-links {
+    display: none;
+  }
+
+  .jt-hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .jt-hamburger span {
+    height: 2px;
+    background: white;
+    display: block;
+  }
+
+  .jt-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--jt-bg-footer);
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .jt-mobile-menu.jt-open {
+    display: flex;
+  }
+
+  .jt-mobile-menu a {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 24px;
+    color: var(--jt-text);
+    letter-spacing: 0.04em;
+  }
+
+  .jt-mobile-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-nav {
+      height: 88px;
+      padding: 0 56px;
+    }
+
+    .jt-nav-links {
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: white;
+      font-weight: 500;
+    }
+
+    .jt-hamburger,
+    .jt-mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Project page */
+  .jt-project-section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 56px;
+  }
+
+  .jt-project-h2 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 16px;
+  }
+
+  .jt-project-p {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-project-p + .jt-project-p {
+    margin-top: 12px;
+  }
+
+  .jt-project-list {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+    list-style: disc;
+    padding-left: 22px;
+  }
+
+  .jt-project-list li + li {
+    margin-top: 8px;
+  }
+
+  .jt-theme a.jt-inline-link {
+    color: var(--jt-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jt-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .jt-theme a.jt-button {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid var(--jt-accent);
+  }
+
+  .jt-theme a.jt-button-primary {
+    background: var(--jt-accent);
+    color: white;
+  }
+
+  .jt-theme a.jt-button-secondary {
+    color: var(--jt-accent);
+  }
+</style>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Header -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 56px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;"><a href="/projects.html">PASSION PROJECTS</a> / TRANCAL</div>
+    <h1 class="jt-serif" style="font-size: 48px; font-weight: 500; color: var(--jt-text); line-height: 1.1;">TranCal</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 8px;">A self-hosted family wall calendar.</div>
+    <p class="jt-project-p" style="margin-top: 20px;">
+      TranCal is a clean, distraction-free family calendar built to run full screen on a 15-inch Skylight wall tablet.
+      It syncs Google Calendars across the household into a single calm view with local weather, color-coded family members,
+      and offline resilience &mdash; hosted on Vercel and Supabase with a lightweight Android wrapper app.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="https://trancal.vercel.app">Open TranCal</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/TranCal" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- What it does -->
+  <div class="jt-sans jt-project-section">
+    <h2 class="jt-serif jt-project-h2">What TranCal does</h2>
+    <ul class="jt-project-list">
+      <li><strong>Read-only Google Calendar sync.</strong> Pulls events from connected family Google accounts and refreshes automatically in the background.</li>
+      <li><strong>Built for every family member.</strong> Color-codes calendars and automatically tags events for kids without Google accounts by matching names on titles and guest lists.</li>
+      <li><strong>Designed for a 15-inch wall screen.</strong> High-contrast, clean typography with thin dividers, local weather, and red reserved only for today.</li>
+      <li><strong>Runs as the tablet&apos;s home app.</strong> A minimal Android WebView wrapper launches TranCal full screen after every restart, with a hidden gesture to access Wi-Fi, settings, or the original Skylight app.</li>
+      <li><strong>Handles spotty Wi-Fi gracefully.</strong> Keeps the last synced calendar on screen when offline and retries automatically until the connection returns.</li>
+      <li><strong>Locked to the household.</strong> Protected by a device key for the wall tablet and an email allow-list for the account setup page.</li>
+    </ul>
+  </div>
+
+  <!-- Sign in with Google -->
+  <div class="jt-sans jt-project-section">
+    <h2 class="jt-serif jt-project-h2">Signing in with Google</h2>
+    <p class="jt-project-p">
+      TranCal uses Google sign-in only to verify authorized household members and read their Google Calendars
+      (<code>calendar.readonly</code>) so upcoming events can be shown on the family wall display. It never creates, edits,
+      or deletes events, and it does not access Gmail, Drive, contacts, or any other Google data.
+    </p>
+    <p class="jt-project-p">
+      TranCal is a private personal project run by Jordan Tranchina for household use, and it is not a commercial product.
+      Your data is never sold or used for advertising. The full details are in the
+      <a class="jt-inline-link" href="/projects/trancal/privacy/">Privacy Policy</a> and the
+      <a class="jt-inline-link" href="/projects/trancal/terms/">Terms of Service</a>.
+    </p>
+  </div>
+
+  <!-- Contact -->
+  <div class="jt-sans jt-project-section" style="padding-bottom: 96px;">
+    <h2 class="jt-serif jt-project-h2">Questions or data requests</h2>
+    <p class="jt-project-p">
+      To ask a question or request deletion of connected account data, email
+      <a class="jt-inline-link" href="mailto:jordan12522@gmail.com">jordan12522@gmail.com</a> or open an issue on
+      <a class="jt-inline-link" href="https://github.com/JordanTranchina/TranCal" target="_blank" rel="noopener">GitHub</a>.
+    </p>
+  </div>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
