@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/atelier-ootd/">
+  <title>Atelier OOTD | A daily menswear capsule stylist PWA</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="Atelier OOTD is a weather-aware menswear capsule wardrobe PWA with color-harmony scoring, 23 starter pieces, lock-and-swap outfit iteration, and a 3-outfit purchase test.">
+  <meta property="og:title" content="Atelier OOTD" />
+  <meta property="og:description" content="A weather-aware menswear capsule wardrobe PWA with color-harmony scoring, 23 starter pieces, and a 3-outfit purchase test." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/atelier-ootd/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    --jt-bg: oklch(0.17 0.014 70);
+    --jt-bg-footer: oklch(0.1 0.012 70);
+    --jt-text: oklch(0.92 0.01 70);
+    --jt-text-muted: oklch(0.8 0.02 70);
+    --jt-text-mutedmore: oklch(0.6 0.02 70);
+    --jt-border: oklch(0.38 0.02 70);
+    --jt-border-soft: oklch(0.32 0.02 70);
+    --jt-card-bg: oklch(0.2 0.016 70);
+    --jt-accent: #d98a55;
+    --ao-paper: #f4efe6;
+    --ao-ink: #1e1915;
+    --ao-ink-muted: #6b6257;
+  }
+
+  body {
+    background: var(--jt-bg);
+    color: var(--jt-text);
+  }
+
+  .jt-serif {
+    font-family: "Newsreader", Georgia, serif;
+  }
+
+  .jt-sans {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .jt-theme a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jt-theme a:hover {
+    opacity: 0.75;
+  }
+
+  .jt-social-icon {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.85;
+  }
+
+  .jt-social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Nav */
+  .jt-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 50;
+    background: var(--jt-bg);
+  }
+
+  .jt-nav-links {
+    display: none;
+  }
+
+  .jt-hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .jt-hamburger span {
+    height: 2px;
+    background: white;
+    display: block;
+  }
+
+  .jt-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--jt-bg-footer);
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .jt-mobile-menu.jt-open {
+    display: flex;
+  }
+
+  .jt-mobile-menu a {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 24px;
+    color: var(--jt-text);
+    letter-spacing: 0.04em;
+  }
+
+  .jt-mobile-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-nav {
+      height: 88px;
+      padding: 0 56px;
+    }
+
+    .jt-nav-links {
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: white;
+      font-weight: 500;
+    }
+
+    .jt-hamburger,
+    .jt-mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Project showcase sections */
+  .jt-stash-section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 56px;
+  }
+
+  .jt-stash-h2 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 16px;
+  }
+
+  .jt-stash-p {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-stash-p + .jt-stash-p {
+    margin-top: 12px;
+  }
+
+  .jt-stash-list {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+    list-style: disc;
+    padding-left: 22px;
+    margin-top: 12px;
+  }
+
+  .jt-stash-list li + li {
+    margin-top: 8px;
+  }
+
+  .jt-theme a.jt-inline-link {
+    color: var(--jt-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jt-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .jt-theme a.jt-button {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid var(--jt-accent);
+  }
+
+  .jt-theme a.jt-button-primary {
+    background: var(--jt-accent);
+    color: white;
+  }
+
+  .jt-theme a.jt-button-secondary {
+    color: var(--jt-accent);
+  }
+
+  /* Interactive Stylist Demo */
+  .ao-demo-shell {
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (min-width: 640px) {
+    .ao-demo-shell {
+      padding: 28px;
+    }
+  }
+
+  .ao-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--jt-border-soft);
+  }
+
+  .ao-toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ao-demo-title {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--jt-text);
+  }
+
+  .ao-demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ao-harmony-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(217, 138, 85, 0.14);
+    border: 1px solid rgba(217, 138, 85, 0.4);
+    color: var(--jt-accent);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .ao-harmony-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--jt-accent);
+  }
+
+  .ao-shuffle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--jt-bg);
+    border: 1px solid var(--jt-border-soft);
+    color: var(--jt-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ao-shuffle-btn:hover {
+    border-color: var(--jt-accent);
+  }
+
+  .ao-tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--jt-bg);
+    border: 1px solid var(--jt-border-soft);
+  }
+
+  .ao-tab {
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jt-text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ao-tab:hover {
+    color: var(--jt-text);
+  }
+
+  .ao-tab.ao-active {
+    background: var(--jt-accent);
+    color: #fffaf5;
+  }
+
+  .ao-weather-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ao-weather-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--jt-border-soft);
+    background: transparent;
+    color: var(--jt-text-muted);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ao-weather-chip:hover {
+    color: var(--jt-text);
+    border-color: var(--jt-border);
+  }
+
+  .ao-weather-chip.ao-active {
+    border-color: rgba(217, 138, 85, 0.65);
+    background: rgba(217, 138, 85, 0.14);
+    color: var(--jt-accent);
+  }
+
+  /* Warm Archival-Paper Spread */
+  .ao-spread {
+    margin-top: 20px;
+    background: var(--ao-paper);
+    color: var(--ao-ink);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .ao-spread {
+      padding: 20px;
+    }
+  }
+
+  .ao-slot-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 540px) {
+    .ao-slot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .ao-slot-grid.ao-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .ao-slot-grid.ao-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .ao-slot-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(30, 25, 21, 0.12);
+    border-radius: 10px;
+    padding: 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ao-slot-card.ao-locked {
+    border-color: rgba(217, 138, 85, 0.85);
+    box-shadow: 0 0 0 1px rgba(217, 138, 85, 0.25);
+  }
+
+  .ao-slot-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ao-ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .ao-slot-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 92px;
+    background: rgba(244, 239, 230, 0.7);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ao-slot-art svg {
+    width: 72px;
+    height: 72px;
+  }
+
+  .ao-slot-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ao-ink);
+    line-height: 1.35;
+    min-height: 2.7em;
+  }
+
+  .ao-slot-meta {
+    font-size: 11px;
+    color: var(--ao-ink-muted);
+    margin-top: 2px;
+  }
+
+  .ao-slot-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(30, 25, 21, 0.1);
+  }
+
+  .ao-slot-btn {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid rgba(30, 25, 21, 0.16);
+    background: var(--ao-paper);
+    color: var(--ao-ink);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .ao-slot-btn:hover:not(:disabled) {
+    background: rgba(30, 25, 21, 0.08);
+  }
+
+  .ao-slot-btn.ao-btn-locked {
+    background: var(--jt-accent);
+    border-color: var(--jt-accent);
+    color: #fffaf5;
+  }
+
+  .ao-slot-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .ao-style-note {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(30, 25, 21, 0.12);
+    font-style: italic;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ao-ink-muted);
+    text-align: center;
+  }
+
+  /* 3-Outfit Test Section inside Demo */
+  .ao-test-panel {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--jt-border-soft);
+  }
+
+  .ao-test-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ao-test-title {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--jt-text);
+  }
+
+  .ao-test-sub {
+    font-size: 13px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  .ao-candidate-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .ao-candidate-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--jt-border-soft);
+    background: var(--jt-bg);
+    color: var(--jt-text-muted);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ao-candidate-btn:hover {
+    color: var(--jt-text);
+    border-color: var(--jt-border);
+  }
+
+  .ao-candidate-btn.ao-active {
+    border-color: var(--jt-accent);
+    background: rgba(217, 138, 85, 0.15);
+    color: var(--jt-accent);
+  }
+
+  .ao-test-result {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    background: var(--jt-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .ao-test-result {
+      grid-template-columns: 280px 1fr;
+      align-items: start;
+    }
+  }
+
+  .ao-test-summary {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .ao-test-art {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--ao-paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ao-test-art svg {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ao-verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .ao-verdict-pass {
+    background: rgba(114, 176, 128, 0.16);
+    border: 1px solid rgba(114, 176, 128, 0.45);
+    color: #9dd4a9;
+  }
+
+  .ao-verdict-warn {
+    background: rgba(217, 138, 85, 0.16);
+    border: 1px solid rgba(217, 138, 85, 0.45);
+    color: var(--jt-accent);
+  }
+
+  .ao-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .ao-mini-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--jt-text-muted);
+    border: 1px solid var(--jt-border-soft);
+  }
+
+  .ao-preview-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .ao-preview-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ao-preview-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ao-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--jt-accent);
+    margin-bottom: 6px;
+  }
+
+  .ao-preview-pieces {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--jt-text-muted);
+  }
+
+  .ao-swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+</style>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Header -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 48px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;">
+      <a href="/projects.html">PASSION PROJECTS</a> / ATELIER OOTD
+    </div>
+    <h1 class="jt-serif" style="font-size: 48px; font-weight: 500; color: var(--jt-text); line-height: 1.1;">Atelier OOTD</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 8px;">A daily menswear capsule stylist PWA.</div>
+    <p class="jt-stash-p" style="margin-top: 20px;">
+      A weather-aware capsule wardrobe app with harmony scoring, 23 starter pieces, and a 3-outfit purchase test.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="https://atelier-ootd.vercel.app" target="_blank" rel="noopener">Open Atelier OOTD</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/atelier-ootd" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Interactive Stylist Demo -->
+  <div class="jt-sans jt-stash-section" id="demo">
+    <div class="ao-demo-shell">
+      <div class="ao-toolbar">
+        <div class="ao-toolbar-row">
+          <h2 class="jt-serif ao-demo-title">Interactive Stylist Demo</h2>
+          <div class="ao-demo-actions">
+            <span class="ao-harmony-pill" id="aoHarmonyBadge">
+              <span class="ao-harmony-dot"></span>
+              Harmony <span id="aoHarmonyScore">--</span>
+            </span>
+            <button type="button" class="ao-shuffle-btn" id="aoShuffleBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="color: var(--jt-accent);" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              Shuffle unlocked
+            </button>
+          </div>
+        </div>
+
+        <div class="ao-toolbar-row">
+          <div class="ao-tablist" role="tablist" aria-label="Occasion">
+            <button type="button" role="tab" aria-selected="true" class="ao-tab ao-active" data-occasion="work">Work</button>
+            <button type="button" role="tab" aria-selected="false" class="ao-tab" data-occasion="everyday">Everyday</button>
+            <button type="button" role="tab" aria-selected="false" class="ao-tab" data-occasion="weekend">Weekend</button>
+            <button type="button" role="tab" aria-selected="false" class="ao-tab" data-occasion="nightout">Night Out</button>
+          </div>
+
+          <div class="ao-weather-group" role="group" aria-label="Weather Presets">
+            <button type="button" class="ao-weather-chip" data-weather="78-clear">78°F Clear</button>
+            <button type="button" class="ao-weather-chip ao-active" data-weather="58-cloudy">58°F Cloudy</button>
+            <button type="button" class="ao-weather-chip" data-weather="48-rain">48°F Rain</button>
+            <button type="button" class="ao-weather-chip" data-weather="38-cold">38°F Cold</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warm Archival-Paper Spread -->
+      <div class="ao-spread">
+        <div class="ao-slot-grid ao-cols-5" id="aoSlotGrid" aria-live="polite"></div>
+        <p class="jt-serif ao-style-note" id="aoStyleNote"></p>
+      </div>
+
+      <!-- 3-Outfit Test Picker -->
+      <div class="ao-test-panel" id="aoThreeOutfitTest">
+        <div class="ao-test-header">
+          <h3 class="jt-serif ao-test-title">3-Outfit Purchase Test</h3>
+          <span class="ao-test-sub">Test a candidate piece against the 23-piece starter capsule before buying</span>
+        </div>
+        <div class="ao-candidate-pills" id="aoCandidatePills" role="group" aria-label="Candidate pieces"></div>
+        <div class="ao-test-result" id="aoTestResult" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Situation -->
+  <div class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Situation</h2>
+    <p class="jt-stash-p">
+      Getting dressed shouldn't feel like a daily negotiation between unpredictable weather shifts, work-from-home comfort,
+      and looking put-together for a client meeting or dinner out. Most wardrobe apps ask you to photograph and catalog every
+      hanger in your closet before giving you a single useful recommendation, and they rarely account for rain, temperature
+      swings, or whether a new purchase actually pairs with what you already own.
+    </p>
+  </div>
+
+  <!-- Task -->
+  <div class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Task</h2>
+    <p class="jt-stash-p">
+      Build a fast, installable menswear capsule stylist PWA for my Pixel 10 Pro and iPad that delivers cohesive daily outfits
+      immediately—starting with a curated 23-piece starter capsule—adapts to live local weather and daily calendar events, and
+      runs a real 3-outfit compatibility test on prospective wardrobe additions.
+    </p>
+  </div>
+
+  <!-- Action -->
+  <div class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Action</h2>
+    <p class="jt-stash-p">
+      I built Atelier OOTD in vanilla JavaScript with a self-contained styling engine and lightweight serverless endpoints on Vercel:
+    </p>
+    <ul class="jt-stash-list">
+      <li><strong>Menswear styling engine (<code style="color: var(--jt-text);">app.js</code>).</strong> Modeled a 16-color palette with classic and clash pair rules, formality-coherence scoring, five temperature bands, rain-safety bonuses, a 3-day wear-log cooldown, and 23 illustrated SVG starter pieces.</li>
+      <li><strong>Lock-and-swap iteration &amp; 3-Outfit Test.</strong> Added per-slot locking, weighted pseudo-random single-slot swaps, bulk photo uploads with dominant-color extraction, and a gap-analysis evaluator (<code style="color: var(--jt-text);">evaluateCandidateAgainstCloset</code>) that flags near-duplicates and surfaces three real outfits a candidate piece unlocks.</li>
+      <li><strong>Calendar-aware daily plans (<code style="color: var(--jt-text);">api/calendar.js</code>).</strong> Built an ICS feed parser that unfolds recurring rules and classifies today's schedule into <code style="color: var(--jt-text);">wfh</code>, <code style="color: var(--jt-text);">client</code>, <code style="color: var(--jt-text);">evening</code>, <code style="color: var(--jt-text);">formal</code>, or <code style="color: var(--jt-text);">active</code> contexts.</li>
+      <li><strong>Offline-first cross-device sync (<code style="color: var(--jt-text);">api/sync.js</code>).</strong> Paired local IndexedDB caching with a Vercel Blob state sync endpoint so wardrobe items, saved looks, wear logs, and wishlists stay in sync between phone and tablet.</li>
+    </ul>
+  </div>
+
+  <!-- Result -->
+  <div class="jt-sans jt-stash-section" style="padding-bottom: 96px;">
+    <h2 class="jt-serif jt-stash-h2">Result</h2>
+    <p class="jt-stash-p">
+      Atelier OOTD is live at
+      <a class="jt-inline-link" href="https://atelier-ootd.vercel.app" target="_blank" rel="noopener">atelier-ootd.vercel.app</a>
+      and installed on both my Pixel 10 Pro and iPad. It generates three weather- and occasion-tuned looks each morning, lets
+      me lock a piece and iterate in seconds, and turns impulse buys into a quick 3-outfit check against my actual closet—with
+      zero third-party subscriptions.
+    </p>
+  </div>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Interactive Stylist Demo Script (100% client-side, zero API calls) -->
+  <script>
+    (function () {
+      const COLOR_PALETTE = [
+        { id: 'black',      name: 'Obsidian',     hex: '#1E1E1D', rgb: [30, 30, 29],    neutral: true,  tone: 'cool',    dark: true },
+        { id: 'charcoal',   name: 'Charcoal',     hex: '#434548', rgb: [67, 69, 72],    neutral: true,  tone: 'cool',    dark: true },
+        { id: 'gray',       name: 'Flannel Gray', hex: '#9A9EA2', rgb: [154, 158, 162], neutral: true,  tone: 'cool',    dark: false },
+        { id: 'white',      name: 'Optic White',  hex: '#F7F6F2', rgb: [247, 246, 242], neutral: true,  tone: 'neutral', dark: false },
+        { id: 'cream',      name: 'Ecru',         hex: '#EAE2D2', rgb: [234, 226, 210], neutral: true,  tone: 'warm',    dark: false },
+        { id: 'stone',      name: 'Stone',        hex: '#C6BCA6', rgb: [198, 188, 166], neutral: true,  tone: 'warm',    dark: false },
+        { id: 'tan',        name: 'Sand',         hex: '#B79A73', rgb: [183, 154, 115], neutral: true,  tone: 'warm',    dark: false },
+        { id: 'camel',      name: 'Camel',        hex: '#A67746', rgb: [166, 119, 70],  neutral: true,  tone: 'warm',    dark: false },
+        { id: 'brown',      name: 'Espresso',     hex: '#543A28', rgb: [84, 58, 40],    neutral: true,  tone: 'warm',    dark: true },
+        { id: 'navy',       name: 'Midnight Navy',hex: '#1E2D45', rgb: [30, 45, 69],    neutral: true,  tone: 'cool',    dark: true },
+        { id: 'denim',      name: 'Raw Indigo',   hex: '#344B69', rgb: [52, 75, 105],   neutral: true,  tone: 'cool',    dark: true },
+        { id: 'slate',      name: 'Slate Blue',   hex: '#69819B', rgb: [105, 129, 155], neutral: false, tone: 'cool',    dark: false },
+        { id: 'olive',      name: 'Olive Drab',   hex: '#555E42', rgb: [85, 94, 66],    neutral: true,  tone: 'warm',    dark: true },
+        { id: 'forest',     name: 'British Green',hex: '#284235', rgb: [40, 66, 53],    neutral: false, tone: 'cool',    dark: true },
+        { id: 'burgundy',   name: 'Oxblood',      hex: '#6C262E', rgb: [108, 38, 46],   neutral: false, tone: 'warm',    dark: true },
+        { id: 'terracotta', name: 'Sienna',       hex: '#A24B30', rgb: [162, 75, 48],   neutral: false, tone: 'warm',    dark: false }
+      ];
+
+      const COLOR_MAP = Object.fromEntries(COLOR_PALETTE.map(c => [c.id, c]));
+
+      const CLASSIC_PAIRS = new Set([
+        'navy|white', 'navy|cream', 'navy|stone', 'navy|tan', 'navy|camel', 'navy|gray', 'navy|brown',
+        'olive|cream', 'olive|white', 'olive|black', 'olive|charcoal', 'olive|tan', 'olive|denim', 'olive|brown',
+        'camel|black', 'camel|white', 'camel|cream', 'camel|navy', 'camel|denim', 'camel|charcoal',
+        'charcoal|white', 'charcoal|cream', 'charcoal|slate', 'charcoal|burgundy', 'charcoal|black',
+        'denim|white', 'denim|cream', 'denim|camel', 'denim|brown', 'denim|gray', 'denim|olive', 'denim|terracotta',
+        'black|white', 'black|gray', 'black|stone', 'black|camel', 'black|olive',
+        'forest|cream', 'forest|stone', 'forest|tan', 'forest|charcoal', 'forest|brown',
+        'burgundy|navy', 'burgundy|charcoal', 'burgundy|stone', 'burgundy|cream', 'burgundy|gray',
+        'slate|stone', 'slate|cream', 'slate|navy', 'slate|charcoal', 'slate|white',
+        'terracotta|cream', 'terracotta|stone', 'terracotta|navy', 'terracotta|denim', 'terracotta|olive',
+        'brown|cream', 'brown|stone', 'brown|tan', 'brown|navy', 'brown|olive'
+      ]);
+
+      const CLASH_PAIRS = new Set([
+        'black|navy', 'black|brown', 'burgundy|terracotta', 'burgundy|forest', 'terracotta|forest', 'slate|terracotta'
+      ]);
+
+      function pairKey(a, b) { return a < b ? `${a}|${b}` : `${b}|${a}`; }
+
+      function colorPairScore(c1, c2, slot1, slot2) {
+        if (!c1 || !c2) return 0;
+        if (c1 === c2) {
+          if (slot1 === 'top' && slot2 === 'bottom') {
+            if (c1 === 'black' || c1 === 'charcoal') return 1.6;
+            if (c1 === 'denim') return -2.4;
+            return -1.4;
+          }
+          return 0.6;
+        }
+        const key = pairKey(c1, c2);
+        if (CLASSIC_PAIRS.has(key) || CLASSIC_PAIRS.has(pairKey(c2, c1))) return 2.5;
+        if (CLASH_PAIRS.has(key) || CLASH_PAIRS.has(pairKey(c2, c1))) return -2.6;
+        const obj1 = COLOR_MAP[c1], obj2 = COLOR_MAP[c2];
+        if (!obj1 || !obj2) return 0;
+        if (!obj1.neutral && !obj2.neutral) return -2.2;
+        if (obj1.neutral && obj2.neutral) return 1.0;
+        return 0.7;
+      }
+
+      function renderGarmentSVG(item) {
+        const col = COLOR_MAP[item.color] || COLOR_PALETTE[0];
+        const c = col.hex;
+        const isDark = col.dark;
+        const inkLine = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(17,16,14,0.24)';
+        const seam = isDark ? 'rgba(255,255,255,0.34)' : 'rgba(17,16,14,0.32)';
+        const shade = isDark ? 'rgba(0,0,0,0.28)' : 'rgba(17,16,14,0.09)';
+        const s = item.silhouette || item.category;
+
+        let shape = '';
+        if (s === 'tee' || s === 'henley') {
+          shape = `
+            <path d="M31 20 L41 16 Q50 23 59 16 L69 20 L84 36 L73 48 L66 41 L66 84 L34 84 L34 41 L27 48 L16 36 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M34 41 L40 46 L40 84 L34 84 Z" fill="${shade}"/>
+            <path d="M40 17 Q50 26 60 17" fill="none" stroke="${seam}" stroke-width="2"/>
+            <line x1="34" y1="80" x2="66" y2="80" stroke="${seam}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            ${s === 'henley' ? `<line x1="50" y1="23" x2="50" y2="41" stroke="${seam}" stroke-width="1.6"/><circle cx="50" cy="28" r="1.2" fill="${seam}"/><circle cx="50" cy="34" r="1.2" fill="${seam}"/><circle cx="50" cy="40" r="1.2" fill="${seam}"/>` : ''}
+          `;
+        } else if (s === 'oxford' || s === 'polo') {
+          shape = `
+            <path d="M32 20 L42 15 L50 24 L58 15 L68 20 L84 37 L74 48 L66 40 L66 85 L34 85 L34 40 L26 48 L16 37 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M42 15 L45 27 L50 24 L55 27 L58 15" fill="none" stroke="${seam}" stroke-width="1.5"/>
+            <line x1="50" y1="24" x2="50" y2="${s === 'oxford' ? '84' : '42'}" stroke="${seam}" stroke-width="1.3"/>
+            <circle cx="50" cy="32" r="1.1" fill="${seam}"/><circle cx="50" cy="41" r="1.1" fill="${seam}"/>
+            ${s === 'oxford' ? `<circle cx="50" cy="51" r="1.1" fill="${seam}"/><circle cx="50" cy="61" r="1.1" fill="${seam}"/>` : ''}
+            <rect x="55" y="38" width="8" height="9" rx="1" fill="none" stroke="${seam}" stroke-width="1.1"/>
+          `;
+        } else if (s === 'knit') {
+          shape = `
+            <path d="M30 21 L40 17 Q50 24 60 17 L70 21 L86 46 L75 54 L67 42 L67 83 L33 83 L33 42 L25 54 L14 46 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M39 18 Q50 27 61 18" fill="none" stroke="${seam}" stroke-width="2.6"/>
+            <rect x="33" y="75" width="34" height="8" fill="${shade}"/>
+            <line x1="33" y1="75" x2="67" y2="75" stroke="${seam}" stroke-width="1.2"/>
+          `;
+        } else if (s === 'chinos' || s === 'denim' || s === 'trousers') {
+          shape = `
+            <path d="M32 14 L68 14 L72 87 L56 87 L50 43 L44 87 L28 87 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="32" y="14" width="36" height="7" fill="${shade}"/>
+            <line x1="32" y1="21" x2="68" y2="21" stroke="${seam}" stroke-width="1.4"/>
+            <line x1="50" y1="21" x2="50" y2="35" stroke="${seam}" stroke-width="1.3"/>
+            <path d="M33 23 Q37 31 34 36 M67 23 Q63 31 66 36" fill="none" stroke="${seam}" stroke-width="1.1"/>
+            ${s === 'trousers' ? `<line x1="40" y1="24" x2="36" y2="85" stroke="${seam}" stroke-width="0.9" opacity="0.65"/><line x1="60" y1="24" x2="64" y2="85" stroke="${seam}" stroke-width="0.9" opacity="0.65"/>` : ''}
+            ${s === 'denim' ? `<line x1="29" y1="82" x2="43" y2="82" stroke="${seam}" stroke-width="1.2" stroke-dasharray="2 1.5"/><line x1="57" y1="82" x2="71" y2="82" stroke="${seam}" stroke-width="1.2" stroke-dasharray="2 1.5"/>` : ''}
+          `;
+        } else if (s === 'shorts') {
+          shape = `
+            <path d="M30 22 L70 22 L74 64 L54 64 L50 46 L46 64 L26 64 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="30" y="22" width="40" height="6" fill="${shade}"/>
+            <line x1="30" y1="28" x2="70" y2="28" stroke="${seam}" stroke-width="1.3"/>
+          `;
+        } else if (s === 'overshirt' || s === 'blazer' || s === 'trench' || s === 'bomber') {
+          const len = s === 'trench' ? 88 : 81;
+          shape = `
+            <path d="M29 18 L41 13 L50 28 L59 13 L71 18 L87 47 L76 55 L68 41 L68 ${len} L32 ${len} L32 41 L24 55 L13 47 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M41 13 L44 37 L50 28 L56 37 L59 13" fill="${shade}" stroke="${seam}" stroke-width="1.4" stroke-linejoin="round"/>
+            <line x1="50" y1="28" x2="50" y2="${len - 1}" stroke="${seam}" stroke-width="1.3"/>
+            <circle cx="46" cy="46" r="1.5" fill="${seam}"/><circle cx="46" cy="58" r="1.5" fill="${seam}"/>
+            <rect x="35" y="49" width="10" height="11" rx="1" fill="none" stroke="${seam}" stroke-width="1.1"/>
+            <rect x="55" y="49" width="10" height="11" rx="1" fill="none" stroke="${seam}" stroke-width="1.1"/>
+          `;
+        } else if (s === 'sneaker' || s === 'loafer' || s === 'boot' || s === 'derby') {
+          const topY = s === 'boot' ? 28 : 44;
+          shape = `
+            <path d="M22 ${topY} L46 ${topY} L54 56 L78 60 Q84 62 84 69 L84 74 L20 74 L20 ${topY + 4} Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="19" y="69" width="66" height="6" rx="1.5" fill="${s === 'sneaker' ? '#F6F4EE' : '#231C17'}" stroke="${inkLine}" stroke-width="1.2"/>
+            ${s === 'boot' ? `<rect x="30" y="34" width="10" height="18" rx="4" fill="${shade}" stroke="${seam}" stroke-width="1"/>` : `<line x1="47" y1="${topY + 8}" x2="60" y2="57" stroke="${seam}" stroke-width="1.4"/>`}
+          `;
+        } else if (s === 'watch') {
+          shape = `
+            <rect x="43" y="14" width="14" height="72" rx="3" fill="${c}" stroke="${inkLine}" stroke-width="1.4"/>
+            <circle cx="50" cy="50" r="16" fill="#FAF8F4" stroke="#22201D" stroke-width="2.4"/>
+            <circle cx="50" cy="50" r="13" fill="none" stroke="#CFC7B8" stroke-width="0.8"/>
+            <line x1="50" y1="50" x2="50" y2="40" stroke="#11100E" stroke-width="1.7" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="58" y2="52" stroke="#9E2A22" stroke-width="1.4" stroke-linecap="round"/>
+          `;
+        } else if (s === 'sunglasses') {
+          shape = `
+            <rect x="15" y="39" width="28" height="20" rx="5" fill="${c}" stroke="${inkLine}" stroke-width="2"/>
+            <rect x="57" y="39" width="28" height="20" rx="5" fill="${c}" stroke="${inkLine}" stroke-width="2"/>
+            <path d="M43 46 Q50 41 57 46" fill="none" stroke="${c}" stroke-width="2.5"/>
+            <line x1="20" y1="44" x2="27" y2="44" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="62" y1="44" x2="69" y2="44" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+          `;
+        } else {
+          shape = `
+            <path d="M23 58 Q23 28 50 28 Q77 28 77 58 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5"/>
+            <path d="M18 58 Q50 65 86 56 Q73 68 22 64 Z" fill="${c}" stroke="${inkLine}" stroke-width="1.5"/>
+            <line x1="50" y1="28" x2="50" y2="58" stroke="${seam}" stroke-width="1"/>
+          `;
+        }
+        return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shape}</svg>`;
+      }
+
+      const DEMO_WARDROBE = [
+        { id: 'demo-t1', name: 'Heavyweight Optic Tee', category: 'top', silhouette: 'tee', color: 'white', warmth: 'light', formality: 1, rainSafe: false, isDemo: true },
+        { id: 'demo-t2', name: 'Ecru Merino Knit Polo', category: 'top', silhouette: 'polo', color: 'cream', warmth: 'light', formality: 2, rainSafe: false, isDemo: true },
+        { id: 'demo-t3', name: 'Slate Oxford Cloth Shirt', category: 'top', silhouette: 'oxford', color: 'slate', warmth: 'mid', formality: 2, rainSafe: false, isDemo: true },
+        { id: 'demo-t4', name: 'Charcoal Cashmere Crew', category: 'top', silhouette: 'knit', color: 'charcoal', warmth: 'heavy', formality: 2, rainSafe: false, isDemo: true },
+        { id: 'demo-t5', name: 'Obsidian Poplin Shirt', category: 'top', silhouette: 'oxford', color: 'black', warmth: 'mid', formality: 3, rainSafe: false, isDemo: true },
+        { id: 'demo-t6', name: 'Olive Thermal Henley', category: 'top', silhouette: 'henley', color: 'olive', warmth: 'mid', formality: 1, rainSafe: false, isDemo: true },
+
+        { id: 'demo-b1', name: 'Raw Selvedge Straight Denim', category: 'bottom', silhouette: 'denim', color: 'denim', warmth: 'mid', formality: 1, rainSafe: false, isDemo: true },
+        { id: 'demo-b2', name: 'Stone Double-Pleat Chinos', category: 'bottom', silhouette: 'chinos', color: 'stone', warmth: 'light', formality: 2, rainSafe: false, isDemo: true },
+        { id: 'demo-b3', name: 'Charcoal Flannel Trousers', category: 'bottom', silhouette: 'trousers', color: 'charcoal', warmth: 'mid', formality: 3, rainSafe: false, isDemo: true },
+        { id: 'demo-b4', name: 'Olive Tailored Shorts', category: 'bottom', silhouette: 'shorts', color: 'olive', warmth: 'light', formality: 1, rainSafe: false, isDemo: true },
+        { id: 'demo-b5', name: 'Obsidian Twill Trousers', category: 'bottom', silhouette: 'chinos', color: 'black', warmth: 'mid', formality: 2, rainSafe: false, isDemo: true },
+
+        { id: 'demo-l1', name: 'Camel Brushed Overshirt', category: 'layer', silhouette: 'overshirt', color: 'camel', warmth: 'mid', formality: 2, rainSafe: false, isDemo: true },
+        { id: 'demo-l2', name: 'Midnight Bonded Mac Coat', category: 'layer', silhouette: 'trench', color: 'navy', warmth: 'mid', formality: 2, rainSafe: true, isDemo: true },
+        { id: 'demo-l3', name: 'Olive Waxed Field Jacket', category: 'layer', silhouette: 'bomber', color: 'olive', warmth: 'heavy', formality: 1, rainSafe: true, isDemo: true },
+        { id: 'demo-l4', name: 'Charcoal Deconstructed Blazer', category: 'layer', silhouette: 'blazer', color: 'charcoal', warmth: 'mid', formality: 3, rainSafe: false, isDemo: true },
+        { id: 'demo-l5', name: 'British Green Wool Overcoat', category: 'layer', silhouette: 'trench', color: 'forest', warmth: 'heavy', formality: 3, rainSafe: true, isDemo: true },
+
+        { id: 'demo-s1', name: 'White Calfskin Court Sneakers', category: 'shoes', silhouette: 'sneaker', color: 'white', warmth: 'light', formality: 1, rainSafe: false, isDemo: true },
+        { id: 'demo-s2', name: 'Espresso Suede Penny Loafers', category: 'shoes', silhouette: 'loafer', color: 'brown', warmth: 'light', formality: 3, rainSafe: false, isDemo: true },
+        { id: 'demo-s3', name: 'Black Goodyear Chelsea Boots', category: 'shoes', silhouette: 'boot', color: 'black', warmth: 'heavy', formality: 2, rainSafe: true, isDemo: true },
+        { id: 'demo-s4', name: 'Sand Weatherproof Suede Boots', category: 'shoes', silhouette: 'boot', color: 'tan', warmth: 'mid', formality: 2, rainSafe: true, isDemo: true },
+
+        { id: 'demo-a1', name: 'Leather Strap Field Watch', category: 'accessory', silhouette: 'watch', color: 'brown', warmth: 'light', formality: 2, rainSafe: true, isDemo: true },
+        { id: 'demo-a2', name: 'Tortoise Acetate Frames', category: 'accessory', silhouette: 'sunglasses', color: 'brown', warmth: 'light', formality: 1, rainSafe: false, isDemo: true },
+        { id: 'demo-a3', name: 'Midnight Brushed Twill Cap', category: 'accessory', silhouette: 'cap', color: 'navy', warmth: 'light', formality: 1, rainSafe: true, isDemo: true }
+      ];
+
+      const WEATHER_CONDS = {
+        clear:  { label: 'Clear Skies',    short: 'Clear',  rain: false, wind: false },
+        cloudy: { label: 'Partly Cloudy',  short: 'Cloudy', rain: false, wind: false },
+        rain:   { label: 'Rain Showers',   short: 'Rain',   rain: true,  wind: true  },
+        windy:  { label: 'Brisk & Windy',  short: 'Windy',  rain: false, wind: true  },
+        cold:   { label: 'Freezing / Snow',short: 'Cold',   rain: false, wind: true  }
+      };
+
+      const WEATHER_PRESETS = {
+        '78-clear':  { tempF: 78, condition: 'clear' },
+        '58-cloudy': { tempF: 58, condition: 'cloudy' },
+        '48-rain':   { tempF: 48, condition: 'rain' },
+        '38-cold':   { tempF: 38, condition: 'cold' }
+      };
+
+      function weatherBand(tempF) {
+        if (tempF >= 78) return 'hot';
+        if (tempF >= 68) return 'warm';
+        if (tempF >= 56) return 'mild';
+        if (tempF >= 43) return 'cool';
+        return 'cold';
+      }
+
+      function formatTemp(tempF) {
+        return `${tempF}°F`;
+      }
+
+      const OCCASION_TARGETS = {
+        everyday: { label: 'Everyday',  targetFormality: 1.3, titles: ['The Modern Uniform', 'Quiet Utility', 'Easy Everyday'] },
+        work:     { label: 'Work',      targetFormality: 1.5, titles: ['WFH Smart Casual', 'Desk-to-Call', 'Relaxed Polish'] },
+        weekend:  { label: 'Weekend',   targetFormality: 1.1, titles: ['Off-Duty Classic', 'Relaxed Tonal', 'Elevated Casual'] },
+        nightout: { label: 'Night Out', targetFormality: 2.2, titles: ['Smart Evening', 'Nocturne Monochrome', 'Textured Night Out'] }
+      };
+
+      const LOOK_BIASES = ['classic', 'tonal', 'contrast'];
+
+      function recentlyWornSet(wearLog) {
+        const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
+        const set = new Set();
+        for (const e of (wearLog || [])) if (e.ts >= cutoff) (e.itemIds || []).forEach(id => set.add(id));
+        return set;
+      }
+
+      function needsLayer(weather) {
+        return weather.tempF <= 66 || weather.condition === 'rain' || weather.condition === 'windy' || weather.condition === 'cold';
+      }
+
+      function isTailoredJacket(item) {
+        return Boolean(item && item.category === 'layer' && (item.silhouette === 'blazer' || /\b(suit|tuxedo|blazer)\b/i.test(item.name || '')));
+      }
+
+      function isTuxedoOrBlackTie(item) {
+        return Boolean(item && /\b(tuxedo|bow tie)\b/i.test(item.name || ''));
+      }
+
+      function filterAutoPool(pool, slot, occasion) {
+        if (!pool.length) return pool;
+        const nonBlackTie = pool.filter(i => !isTuxedoOrBlackTie(i));
+        if (nonBlackTie.length) pool = nonBlackTie;
+        if (slot === 'layer' && occasion !== 'nightout') {
+          const casualLayers = pool.filter(i => !isTailoredJacket(i));
+          if (casualLayers.length) return casualLayers;
+        }
+        if (slot === 'bottom' && (occasion === 'everyday' || occasion === 'weekend')) {
+          const casualBottoms = pool.filter(i => (i.formality || 2) < 3);
+          if (casualBottoms.length) return casualBottoms;
+        }
+        return pool;
+      }
+
+      function scoreCandidate(item, context) {
+        const { outfit, weather, occasion, wornRecent, usedInOtherLooks, archetypeBias } = context;
+        let score = 5.0;
+        const band = weatherBand(weather.tempF);
+        const isRain = weather.condition === 'rain';
+        const occ = OCCASION_TARGETS[occasion] || OCCASION_TARGETS.everyday;
+
+        if (band === 'hot') {
+          score += item.warmth === 'light' ? 3.2 : item.warmth === 'mid' ? -1.2 : -4.5;
+          if (item.silhouette === 'shorts') score += 2.2;
+        } else if (band === 'warm') {
+          score += item.warmth === 'light' ? 2.4 : item.warmth === 'mid' ? 1.0 : -3.2;
+        } else if (band === 'mild') {
+          score += item.warmth === 'mid' ? 2.4 : item.warmth === 'light' ? 1.4 : -1.2;
+          if (item.silhouette === 'shorts') score -= 2.4;
+        } else if (band === 'cool') {
+          score += item.warmth === 'heavy' ? 2.4 : item.warmth === 'mid' ? 2.2 : -1.4;
+          if (item.silhouette === 'shorts') score -= 5.0;
+        } else {
+          score += item.warmth === 'heavy' ? 3.6 : item.warmth === 'mid' ? 1.0 : -3.0;
+          if (item.silhouette === 'shorts') score -= 6.5;
+        }
+
+        if (isRain && (item.category === 'layer' || item.category === 'shoes')) score += item.rainSafe ? 3.5 : -2.6;
+        if (weather.condition === 'clear' && weather.tempF >= 62 && item.silhouette === 'sunglasses') score += 2.0;
+
+        const fDiff = Math.abs((item.formality || 2) - occ.targetFormality);
+        score += Math.max(-2.5, 2.5 - fDiff * 1.8);
+        if (occasion === 'nightout' && item.silhouette === 'shorts') score -= 6.0;
+        if (occasion === 'nightout' && (COLOR_MAP[item.color] || {}).dark) score += 1.1;
+
+        if (isTailoredJacket(item)) score -= occasion === 'nightout' ? 3.0 : 8.0;
+        if (isTuxedoOrBlackTie(item)) score -= 8.0;
+        if (occasion === 'work' && (item.formality || 2) >= 3) score -= 2.5;
+
+        const others = Object.values(outfit.slots).filter(Boolean).filter(o => o.category !== item.category);
+        for (const other of others) {
+          score += colorPairScore(item.color, other.color, item.category, other.category);
+          const spread = Math.abs((item.formality || 2) - (other.formality || 2));
+          score += spread === 0 ? 1.2 : spread === 1 ? 0.4 : -2.2;
+          if (archetypeBias === 'tonal') {
+            const c1 = COLOR_MAP[item.color], c2 = COLOR_MAP[other.color];
+            if (c1 && c2 && c1.tone === c2.tone) score += 0.9;
+          } else if (archetypeBias === 'contrast') {
+            const c1 = COLOR_MAP[item.color], c2 = COLOR_MAP[other.color];
+            if (c1 && c2 && c1.dark !== c2.dark) score += 0.9;
+          }
+        }
+        if (wornRecent && wornRecent.has(item.id)) score -= 2.8;
+        if (usedInOtherLooks && usedInOtherLooks.has(item.id)) score -= 2.0;
+        return score;
+      }
+
+      function weightedPick(scoredItems, temperature = 1.1) {
+        if (!scoredItems.length) return null;
+        const top = [...scoredItems].sort((a, b) => b.score - a.score).slice(0, Math.min(5, scoredItems.length));
+        const maxS = top[0].score;
+        const weights = top.map(x => Math.exp((x.score - maxS) / temperature));
+        let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < top.length; i++) { r -= weights[i]; if (r <= 0) return top[i].item; }
+        return top[0].item;
+      }
+
+      function getActiveSlotOrder(weather, showLayerOverride = null, showAccOverride = null) {
+        const slots = [];
+        if (showLayerOverride !== null ? showLayerOverride : needsLayer(weather)) slots.push('layer');
+        slots.push('top', 'bottom', 'shoes');
+        if (showAccOverride !== null ? showAccOverride : true) slots.push('accessory');
+        return slots;
+      }
+
+      function computeOutfitHarmonyScore(outfit) {
+        const items = Object.values(outfit.slots).filter(Boolean);
+        if (items.length < 2) return 85;
+        let pairSum = 0, pairCount = 0;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            pairSum += colorPairScore(items[i].color, items[j].color, items[i].category, items[j].category);
+            pairSum += Math.abs((items[i].formality || 2) - (items[j].formality || 2)) <= 1 ? 0.8 : -1.2;
+            pairCount++;
+          }
+        }
+        return Math.max(78, Math.min(99, Math.round(87 + (pairSum / pairCount) * 5.0)));
+      }
+
+      function buildStyleNote(outfit, weather, occasion) {
+        const { layer, top, bottom, shoes } = outfit.slots;
+        const tempStr = formatTemp(weather.tempF);
+        const condText = (WEATHER_CONDS[weather.condition] || WEATHER_CONDS.cloudy).label.toLowerCase();
+        const cName = it => ((COLOR_MAP[it.color] || {}).name || it.color).toLowerCase();
+        const COLOR_SYNONYMS = {
+          black: ['black', 'obsidian', 'onyx', 'noir'],
+          charcoal: ['charcoal', 'graphite', 'anthracite'],
+          gray: ['gray', 'grey', 'flannel', 'heather', 'silver'],
+          white: ['white', 'optic', 'ivory', 'chalk'],
+          cream: ['cream', 'ecru', 'off-white', 'oat', 'oatmeal', 'bone'],
+          stone: ['stone', 'beige', 'khaki', 'putty', 'taupe'],
+          tan: ['tan', 'sand', 'khaki', 'fawn', 'buff'],
+          camel: ['camel', 'cognac', 'caramel', 'tobacco'],
+          brown: ['brown', 'espresso', 'chocolate', 'walnut', 'chestnut', 'mocha'],
+          navy: ['navy', 'midnight', 'marine'],
+          denim: ['denim', 'indigo', 'selvedge', 'blue'],
+          slate: ['slate', 'blue', 'steel'],
+          olive: ['olive', 'drab', 'sage', 'moss', 'army', 'khaki'],
+          forest: ['forest', 'green', 'british', 'hunter', 'pine'],
+          burgundy: ['burgundy', 'oxblood', 'maroon', 'wine', 'bordeaux'],
+          terracotta: ['terracotta', 'sienna', 'rust', 'clay', 'burnt']
+        };
+        const describeItem = it => {
+          const lowerName = (it.name || '').toLowerCase();
+          const colLabel = cName(it);
+          const tokens = new Set([
+            it.color,
+            ...colLabel.split(/\s+/),
+            ...(COLOR_SYNONYMS[it.color] || [])
+          ]);
+          for (const tok of tokens) {
+            if (tok && new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lowerName)) {
+              return lowerName;
+            }
+          }
+          return `${colLabel} ${lowerName}`;
+        };
+        const parts = [];
+
+        if (layer && top && bottom) {
+          parts.push(`The ${describeItem(layer)} anchors ${cName(top)} and ${cName(bottom)} with deliberate proportion and quiet contrast.`);
+        } else if (top && bottom) {
+          parts.push(`A disciplined ${cName(top)} over ${cName(bottom)} silhouette—effortless, tailored, and free of visual noise.`);
+        }
+
+        if (weather.condition === 'rain') {
+          parts.push(`Calibrated for ${tempStr} rain${shoes && shoes.rainSafe ? ' with weatherproof footing' : ''}.`);
+        } else if (weather.tempF <= 55) {
+          parts.push(`Built in breathable layers for ${tempStr} (${condText}) transitions.`);
+        } else if (weather.tempF >= 76) {
+          parts.push(`Stripped back to crisp, lightweight fabrics for ${tempStr} heat.`);
+        } else {
+          parts.push(`Dialed for ${tempStr} ${condText} and ${(OCCASION_TARGETS[occasion] || OCCASION_TARGETS.everyday).label.toLowerCase()} ease.`);
+        }
+        return parts.join(' ');
+      }
+
+      function generateOutfit(lookIndex, occasion, weather, items, wearLog, usedInOtherLooks, prevOutfit = null) {
+        const occ = OCCASION_TARGETS[occasion] || OCCASION_TARGETS.everyday;
+        const title = occ.titles[lookIndex % occ.titles.length];
+        const bias = LOOK_BIASES[lookIndex % LOOK_BIASES.length];
+        const wornRecent = recentlyWornSet(wearLog);
+
+        const locked = prevOutfit ? { ...prevOutfit.locked } : {};
+        const slotOrder = getActiveSlotOrder(weather, null, null);
+        const outfit = { id: `look-${lookIndex + 1}`, title, bias, slots: {}, locked };
+
+        for (const slot of slotOrder) {
+          if (locked[slot] && prevOutfit && prevOutfit.slots[slot]) outfit.slots[slot] = prevOutfit.slots[slot];
+        }
+
+        for (const slot of ['bottom', 'top', 'layer', 'shoes', 'accessory'].filter(s => slotOrder.includes(s))) {
+          if (outfit.slots[slot]) continue;
+          const pool = filterAutoPool(items.filter(i => i.category === slot), slot, occasion);
+          if (!pool.length) continue;
+          outfit.slots[slot] = weightedPick(pool.map(candidate => ({
+            item: candidate,
+            score: scoreCandidate(candidate, { outfit, weather, occasion, wornRecent, usedInOtherLooks, archetypeBias: bias })
+          })), 1.05);
+        }
+
+        outfit.matchScore = computeOutfitHarmonyScore(outfit);
+        outfit.note = buildStyleNote(outfit, weather, occasion);
+        return outfit;
+      }
+
+      function swapSingleSlot(outfit, slot, occasion, weather, items, wearLog) {
+        if (outfit.locked[slot]) return outfit;
+        const current = outfit.slots[slot];
+        const pool = items.filter(i => i.category === slot && (!current || i.id !== current.id));
+        if (!pool.length) return outfit;
+        const picked = weightedPick(pool.map(candidate => ({
+          item: candidate,
+          score: scoreCandidate(candidate, { outfit, weather, occasion, wornRecent: recentlyWornSet(wearLog), usedInOtherLooks: null, archetypeBias: outfit.bias })
+        })), 1.15);
+        if (picked) {
+          outfit.slots[slot] = picked;
+          outfit.matchScore = computeOutfitHarmonyScore(outfit);
+          outfit.note = buildStyleNote(outfit, weather, occasion);
+        }
+        return outfit;
+      }
+
+      /* 3-Outfit Test engine (ported from atelier-ootd/app.js) */
+      const CAPSULE_RECOMMENDATIONS = [
+        { id: 'rec-overshirt-stone', name: 'Stone Twill Overshirt', category: 'layer', silhouette: 'overshirt', color: 'stone', warmth: 'mid', formality: 2, rainSafe: false, pitch: 'Light warm-neutral shacket that breaks up dark navy/black rotations over any tee.' },
+        { id: 'rec-bomber-navy', name: 'Midnight Suede Bomber', category: 'layer', silhouette: 'bomber', color: 'navy', warmth: 'mid', formality: 2, rainSafe: false, pitch: 'Elevates a tee and jeans straight into dinner-ready territory without wearing a blazer.' },
+        { id: 'rec-ocbd-white', name: 'White Heavyweight OCBD', category: 'top', silhouette: 'oxford', color: 'white', warmth: 'mid', formality: 2, rainSafe: false, pitch: 'Long-sleeve Oxford cloth works buttoned for calls or worn open over a tee on weekends.' },
+        { id: 'rec-chinos-olive', name: 'Olive Stretch Slim Chinos', category: 'bottom', silhouette: 'chinos', color: 'olive', warmth: 'mid', formality: 2, rainSafe: false, pitch: 'Expands your everyday long-pant rotation—pairs with white, gray, navy, cream, and black tops.' },
+        { id: 'rec-cord-brown', name: 'Espresso Fine-Wale Corduroys', category: 'bottom', silhouette: 'chinos', color: 'brown', warmth: 'heavy', formality: 2, rainSafe: false, pitch: 'Adds tactile cool-weather warmth that pairs with cream, gray, navy, and olive tops.' },
+        { id: 'rec-overshirt-camel', name: 'Camel Brushed Overshirt', category: 'layer', silhouette: 'overshirt', color: 'camel', warmth: 'mid', formality: 2, rainSafe: false, pitch: 'Adds warm earth-tone contrast over charcoal, navy, white, and indigo staples.' }
+      ];
+
+      function getEffectiveWfhPool(items) {
+        return (items || []).filter(i => {
+          if (isTuxedoOrBlackTie(i)) return false;
+          if (isTailoredJacket(i)) return false;
+          if (i.category === 'bottom' && (i.formality || 2) >= 3) return false;
+          return true;
+        });
+      }
+
+      function getWearCountMap(wearLog) {
+        const counts = {};
+        for (const e of (wearLog || [])) {
+          for (const id of (e.itemIds || [])) counts[id] = (counts[id] || 0) + 1;
+        }
+        return counts;
+      }
+
+      function evaluateCandidateAgainstCloset(candidate, allItems, wearLog) {
+        const pool = getEffectiveWfhPool(allItems);
+        const wearCounts = getWearCountMap(wearLog);
+
+        const duplicates = allItems.filter(it =>
+          it.category === candidate.category &&
+          it.color === candidate.color &&
+          (it.warmth === candidate.warmth || (it.silhouette && candidate.silhouette && it.silhouette === candidate.silhouette))
+        );
+
+        const tops = candidate.category === 'top' ? [candidate] : pool.filter(i => i.category === 'top');
+        const bottoms = candidate.category === 'bottom' ? [candidate] : pool.filter(i => i.category === 'bottom');
+        const layers = candidate.category === 'layer' ? [candidate] : pool.filter(i => i.category === 'layer');
+
+        const validOutfits = [];
+        const usedPairs = new Set();
+
+        for (const t of tops.slice(0, 12)) {
+          for (const b of bottoms.slice(0, 10)) {
+            const slots = { top: t, bottom: b };
+            if (candidate.category === 'layer') slots.layer = candidate;
+            else if (candidate.category === 'shoes') slots.shoes = candidate;
+            else if (candidate.category === 'accessory') slots.accessory = candidate;
+            else if (layers.length && candidate.warmth !== 'light') slots.layer = layers[0];
+
+            const harmony = computeOutfitHarmonyScore({ slots });
+            const fSpread = Math.abs((t.formality || 2) - (b.formality || 2));
+            if (harmony >= 86 && fSpread <= 1) {
+              const key = `${t.id}|${b.id}`;
+              if (!usedPairs.has(key)) {
+                usedPairs.add(key);
+                validOutfits.push({ slots, harmony });
+              }
+            }
+          }
+        }
+
+        validOutfits.sort((a, b) => b.harmony - a.harmony);
+        const marginalOutfits = validOutfits.length;
+
+        const previewLooks = [];
+        const seenAnchor = new Set();
+        for (const o of validOutfits) {
+          const anchor = candidate.category === 'top' ? o.slots.bottom.id : o.slots.top.id;
+          if (seenAnchor.has(anchor) && previewLooks.length < 2) continue;
+          seenAnchor.add(anchor);
+          previewLooks.push(o);
+          if (previewLooks.length >= 3) break;
+        }
+
+        const otherItems = pool.filter(i => i.category !== candidate.category);
+        const compatible = [];
+        let orphanRescues = 0;
+        for (const it of otherItems) {
+          const cScore = colorPairScore(candidate.color, it.color, candidate.category, it.category);
+          const fSpread = Math.abs((candidate.formality || 2) - (it.formality || 2));
+          if (cScore >= 0.7 && fSpread <= 1) {
+            compatible.push(it);
+            if ((wearCounts[it.id] || 0) === 0) orphanRescues++;
+          }
+        }
+
+        const weatherHits = [];
+        const hasMidLayer = pool.some(i => i.category === 'layer' && i.warmth === 'mid');
+        const hasRainLayer = pool.some(i => i.category === 'layer' && i.rainSafe);
+        const hasRainShoes = pool.some(i => i.category === 'shoes' && i.rainSafe);
+        const midHeavyTops = pool.filter(i => i.category === 'top' && i.warmth !== 'light').length;
+        const longPants = pool.filter(i => i.category === 'bottom' && i.silhouette !== 'shorts').length;
+        const shoeCount = pool.filter(i => i.category === 'shoes').length;
+
+        let gapScore = 0;
+        if (candidate.category === 'layer' && candidate.warmth === 'mid' && !hasMidLayer) { gapScore += 28; weatherHits.push('Fills Mild Layer Gap'); }
+        if (candidate.category === 'layer' && candidate.rainSafe && !hasRainLayer) { gapScore += 18; weatherHits.push('Rain Layer'); }
+        if (candidate.category === 'shoes' && candidate.rainSafe && !hasRainShoes) { gapScore += 22; weatherHits.push('Rain Footwear'); }
+        if (candidate.category === 'shoes' && shoeCount < 2) { gapScore += 24; weatherHits.push('Footwear Foundation'); }
+        if (candidate.category === 'top' && candidate.warmth !== 'light' && midHeavyTops < 4) { gapScore += 22; weatherHits.push('Cool/Mid Top Gap'); }
+        if (candidate.category === 'bottom' && candidate.silhouette !== 'shorts' && longPants < 5) { gapScore += 20; weatherHits.push('Everyday Pants Gap'); }
+
+        const isBridge = (candidate.formality || 2) === 2 && (candidate.category === 'layer' || candidate.category === 'shoes' || candidate.silhouette === 'oxford' || candidate.silhouette === 'knit');
+        const bridgeScore = isBridge ? 12 : 0;
+        const colMeta = COLOR_MAP[candidate.color];
+        const warmToneBonus = colMeta && colMeta.tone === 'warm' ? 8 : 0;
+        const redundancyPenalty = duplicates.length * 26;
+
+        const totalScore = Math.min(40, marginalOutfits * 1.4) + gapScore + bridgeScore + warmToneBonus + Math.min(12, orphanRescues * 0.6) - redundancyPenalty;
+
+        return {
+          candidate,
+          marginalOutfits,
+          passesThreeOutfitRule: marginalOutfits >= 3,
+          previewLooks,
+          compatible: compatible.slice(0, 3),
+          orphanRescues,
+          duplicates,
+          weatherHits,
+          isBridge,
+          totalScore
+        };
+      }
+
+      /* Demo UI Controller */
+      const SLOT_LABELS = {
+        layer: 'Outerwear',
+        top: 'Top',
+        bottom: 'Bottom',
+        shoes: 'Shoes',
+        accessory: 'Accessory'
+      };
+
+      let currentOccasion = 'work';
+      let currentWeatherKey = '58-cloudy';
+      let lookSeed = 0;
+      let currentOutfit = generateOutfit(0, currentOccasion, WEATHER_PRESETS[currentWeatherKey], DEMO_WARDROBE, [], null, null);
+      let selectedCandidateId = CAPSULE_RECOMMENDATIONS[0].id;
+
+      const gridEl = document.getElementById('aoSlotGrid');
+      const harmonyEl = document.getElementById('aoHarmonyScore');
+      const noteEl = document.getElementById('aoStyleNote');
+      const shuffleBtn = document.getElementById('aoShuffleBtn');
+      const candidatePillsEl = document.getElementById('aoCandidatePills');
+      const testResultEl = document.getElementById('aoTestResult');
+
+      function renderOutfit() {
+        const weather = WEATHER_PRESETS[currentWeatherKey];
+        const activeSlots = getActiveSlotOrder(weather, null, null);
+        gridEl.className = `ao-slot-grid ${activeSlots.length === 5 ? 'ao-cols-5' : 'ao-cols-4'}`;
+
+        gridEl.innerHTML = activeSlots.map(slot => {
+          const item = currentOutfit.slots[slot];
+          if (!item) return '';
+          const isLocked = Boolean(currentOutfit.locked[slot]);
+          const colName = (COLOR_MAP[item.color] || {}).name || item.color;
+          return `
+            <article class="ao-slot-card ${isLocked ? 'ao-locked' : ''}" data-slot="${slot}">
+              <div>
+                <div class="ao-slot-label">
+                  <span>${SLOT_LABELS[slot]}</span>
+                  ${item.rainSafe ? '<span style="color: var(--jt-accent);">Rain</span>' : ''}
+                </div>
+                <div class="ao-slot-art">
+                  ${renderGarmentSVG(item)}
+                </div>
+                <div class="ao-slot-name">${item.name}</div>
+                <div class="ao-slot-meta">${colName}</div>
+              </div>
+              <div class="ao-slot-controls">
+                <button type="button" class="ao-slot-btn ${isLocked ? 'ao-btn-locked' : ''}" data-action="lock" data-slot="${slot}" aria-pressed="${isLocked}">
+                  ${isLocked ? 'Locked' : 'Lock'}
+                </button>
+                <button type="button" class="ao-slot-btn" data-action="swap" data-slot="${slot}" ${isLocked ? 'disabled aria-disabled="true"' : ''}>
+                  Swap
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        harmonyEl.textContent = currentOutfit.matchScore;
+        noteEl.textContent = `“${currentOutfit.note}”`;
+      }
+
+      function regenerate(preserveLocks = true) {
+        lookSeed += 1;
+        currentOutfit = generateOutfit(
+          lookSeed,
+          currentOccasion,
+          WEATHER_PRESETS[currentWeatherKey],
+          DEMO_WARDROBE,
+          [],
+          null,
+          preserveLocks ? currentOutfit : null
+        );
+        renderOutfit();
+      }
+
+      gridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn || btn.disabled) return;
+        const slot = btn.dataset.slot;
+        const action = btn.dataset.action;
+        if (action === 'lock') {
+          currentOutfit.locked[slot] = !currentOutfit.locked[slot];
+          renderOutfit();
+        } else if (action === 'swap') {
+          currentOutfit = swapSingleSlot(
+            currentOutfit,
+            slot,
+            currentOccasion,
+            WEATHER_PRESETS[currentWeatherKey],
+            DEMO_WARDROBE,
+            []
+          );
+          renderOutfit();
+        }
+      });
+
+      shuffleBtn.addEventListener('click', () => regenerate(true));
+
+      document.querySelectorAll('.ao-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentOccasion = tab.dataset.occasion;
+          document.querySelectorAll('.ao-tab').forEach(t => {
+            const active = t === tab;
+            t.classList.toggle('ao-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          regenerate(true);
+        });
+      });
+
+      document.querySelectorAll('.ao-weather-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          currentWeatherKey = chip.dataset.weather;
+          document.querySelectorAll('.ao-weather-chip').forEach(c => {
+            c.classList.toggle('ao-active', c === chip);
+          });
+          regenerate(true);
+        });
+      });
+
+      function renderThreeOutfitTest() {
+        candidatePillsEl.innerHTML = CAPSULE_RECOMMENDATIONS.map(rec => `
+          <button type="button" class="ao-candidate-btn ${rec.id === selectedCandidateId ? 'ao-active' : ''}" data-candidate-id="${rec.id}">
+            ${rec.name}
+          </button>
+        `).join('');
+
+        const candidate = CAPSULE_RECOMMENDATIONS.find(r => r.id === selectedCandidateId) || CAPSULE_RECOMMENDATIONS[0];
+        const res = evaluateCandidateAgainstCloset(candidate, DEMO_WARDROBE, []);
+        const hasDupes = res.duplicates.length > 0;
+        const verdictClass = !hasDupes && res.passesThreeOutfitRule ? 'ao-verdict-pass' : 'ao-verdict-warn';
+        const verdictLabel = hasDupes
+          ? 'Near-Duplicate in Closet'
+          : res.passesThreeOutfitRule
+            ? `Passes 3-Outfit Rule (+${res.marginalOutfits} looks)`
+            : `Only ${res.marginalOutfits} looks unlocked`;
+
+        const tags = [
+          `+${res.marginalOutfits} high-harmony outfits`,
+          ...(res.isBridge ? ['Smart-Casual Bridge'] : []),
+          ...res.weatherHits,
+          ...(hasDupes ? [`Overlaps ${res.duplicates[0].name}`] : [])
+        ];
+
+        const previewsHtml = res.previewLooks.map((look, idx) => {
+          const ordered = ['layer', 'top', 'bottom', 'shoes'].map(s => look.slots[s]).filter(Boolean);
+          const lines = ordered.map(it => {
+            const hex = (COLOR_MAP[it.color] || {}).hex || '#888';
+            return `<div><span class="ao-swatch" style="background:${hex};"></span>${it.name}</div>`;
+          }).join('');
+          return `
+            <div class="ao-preview-card">
+              <div class="ao-preview-head">
+                <span>Look ${idx + 1}</span>
+                <span>Harmony ${look.harmony}</span>
+              </div>
+              <div class="ao-preview-pieces">${lines}</div>
+            </div>
+          `;
+        }).join('');
+
+        testResultEl.innerHTML = `
+          <div class="ao-test-summary">
+            <div class="ao-test-art">${renderGarmentSVG(candidate)}</div>
+            <div>
+              <span class="ao-verdict-badge ${verdictClass}">${verdictLabel}</span>
+              <div style="font-size: 14px; font-weight: 500; color: var(--jt-text); margin-top: 8px;">${candidate.name}</div>
+              <p style="font-size: 12.5px; line-height: 1.5; color: var(--jt-text-muted); margin-top: 4px;">${candidate.pitch}</p>
+              <div class="ao-tag-row">
+                ${tags.map(t => `<span class="ao-mini-tag">${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="ao-preview-list">${previewsHtml}</div>
+        `;
+      }
+
+      candidatePillsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-candidate-id]');
+        if (!btn) return;
+        selectedCandidateId = btn.dataset.candidateId;
+        renderThreeOutfitTest();
+      });
+
+      renderOutfit();
+      renderThreeOutfitTest();
+    })();
+  </script>
+
+  <!-- Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
