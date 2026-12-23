@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/codeshape/">
+  <title>codeshape | Read web text like formatted code</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="codeshape is a local-only Chrome side panel extension that formats selected web text like code — one clause per line, indented, with color on key words.">
+  <meta property="og:title" content="codeshape | Read web text like formatted code" />
+  <meta property="og:description" content="codeshape is a local-only Chrome side panel extension that formats selected web text like code — one clause per line, indented, with color on key words." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/codeshape/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    --jt-bg: oklch(0.17 0.014 70);
+    --jt-bg-footer: oklch(0.1 0.012 70);
+    --jt-text: oklch(0.92 0.01 70);
+    --jt-text-muted: oklch(0.8 0.02 70);
+    --jt-text-mutedmore: oklch(0.6 0.02 70);
+    --jt-border: oklch(0.38 0.02 70);
+    --jt-border-soft: oklch(0.32 0.02 70);
+    --jt-card-bg: oklch(0.2 0.016 70);
+    --jt-accent: #d98a55;
+
+    /* codeshape demo tokens */
+    --cs-panel-bg: oklch(0.14 0.012 70);
+    --cs-toolbar-bg: oklch(0.18 0.015 70);
+    --cs-control-bg: oklch(0.15 0.012 70);
+    --cs-control-active: oklch(0.26 0.018 70);
+    --cs-k: #c4a7ff;
+    --cs-x: #ff7a9a;
+    --cs-n: #ff9e64;
+    --cs-p: #82aaff;
+    --cs-q: #a6da95;
+    --cs-pu: oklch(0.62 0.02 70);
+    --cs-size: 13px;
+    --cs-wch: 52;
+  }
+
+  body {
+    background: var(--jt-bg);
+    color: var(--jt-text);
+  }
+
+  .jt-serif {
+    font-family: "Newsreader", Georgia, serif;
+  }
+
+  .jt-sans {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .jt-mono {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  .jt-theme a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jt-theme a:hover {
+    opacity: 0.75;
+  }
+
+  .jt-social-icon {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.85;
+  }
+
+  .jt-social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Nav */
+  .jt-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 50;
+    background: var(--jt-bg);
+  }
+
+  .jt-nav-links {
+    display: none;
+  }
+
+  .jt-hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .jt-hamburger span {
+    height: 2px;
+    background: white;
+    display: block;
+  }
+
+  .jt-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--jt-bg-footer);
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .jt-mobile-menu.jt-open {
+    display: flex;
+  }
+
+  .jt-mobile-menu a {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 24px;
+    color: var(--jt-text);
+    letter-spacing: 0.04em;
+  }
+
+  .jt-mobile-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-nav {
+      height: 88px;
+      padding: 0 56px;
+    }
+
+    .jt-nav-links {
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: white;
+      font-weight: 500;
+    }
+
+    .jt-hamburger,
+    .jt-mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Showcase sections */
+  .jt-stash-section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 56px;
+  }
+
+  .jt-stash-h2 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 16px;
+  }
+
+  .jt-stash-p {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-stash-p + .jt-stash-p {
+    margin-top: 12px;
+  }
+
+  .jt-stash-list {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+    list-style: disc;
+    padding-left: 22px;
+  }
+
+  .jt-stash-list li + li {
+    margin-top: 8px;
+  }
+
+  .jt-stash-list code,
+  .jt-stash-p code {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.875em;
+    color: var(--jt-text);
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .jt-theme a.jt-inline-link {
+    color: var(--jt-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jt-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .jt-theme a.jt-button {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid var(--jt-accent);
+  }
+
+  .jt-theme a.jt-button-primary {
+    background: var(--jt-accent);
+    color: var(--jt-bg);
+  }
+
+  .jt-theme a.jt-button-secondary {
+    color: var(--jt-accent);
+  }
+
+  /* Interactive codeshape Demo */
+  .cs-demo-card {
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+  }
+
+  .cs-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--cs-toolbar-bg);
+    border-bottom: 1px solid var(--jt-border-soft);
+  }
+
+  .cs-tabs,
+  .cs-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cs-tab {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--jt-text-mutedmore);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .cs-tab:hover {
+    color: var(--jt-text);
+  }
+
+  .cs-tab[aria-selected="true"] {
+    background: var(--cs-control-active);
+    color: var(--jt-text);
+  }
+
+  .cs-seg-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--cs-control-bg);
+    border: 1px solid var(--jt-border-soft);
+  }
+
+  .cs-seg-btn {
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--jt-text-mutedmore);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .cs-seg-btn:hover:not(:disabled) {
+    color: var(--jt-text);
+  }
+
+  .cs-seg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .cs-seg-btn[aria-pressed="true"] {
+    background: var(--cs-control-active);
+    color: var(--jt-text);
+  }
+
+  .cs-pct {
+    min-width: 42px;
+    text-align: center;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    color: var(--jt-text-muted);
+    user-select: none;
+  }
+
+  .cs-toggle-btn {
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--jt-border-soft);
+    background: transparent;
+    color: var(--jt-text-mutedmore);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cs-toggle-btn:hover {
+    color: var(--jt-text);
+  }
+
+  .cs-toggle-btn[aria-pressed="true"] {
+    border-color: rgba(217, 138, 85, 0.55);
+    background: rgba(217, 138, 85, 0.15);
+    color: var(--jt-accent);
+  }
+
+  .cs-demo-split {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 900px) {
+    .cs-demo-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .cs-input-pane {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-bottom: 1px solid var(--jt-border-soft);
+  }
+
+  @media (min-width: 900px) {
+    .cs-input-pane {
+      border-bottom: 0;
+      border-right: 1px solid var(--jt-border-soft);
+    }
+  }
+
+  .cs-pane-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--jt-text-mutedmore);
+    margin-bottom: 10px;
+  }
+
+  .cs-textarea {
+    width: 100%;
+    flex: 1;
+    min-height: 220px;
+    background: var(--cs-panel-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--jt-text);
+    resize: vertical;
+  }
+
+  .cs-textarea:focus {
+    outline: none;
+    border-color: var(--jt-accent);
+  }
+
+  .cs-output-pane {
+    padding: 20px;
+    background: var(--cs-panel-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .cs-code-scroll {
+    overflow-x: auto;
+    min-height: 220px;
+  }
+
+  .cs-code {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: var(--cs-size);
+    line-height: 1.8;
+    color: var(--jt-text);
+  }
+
+  .cs-code[hidden],
+  .cs-empty[hidden] {
+    display: none !important;
+  }
+
+  .cs-ln {
+    display: flex;
+    align-items: flex-start;
+    border-radius: 4px;
+    padding: 1px 6px 1px 0;
+  }
+
+  .cs-ln:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .cs-ln.hl {
+    background: rgba(217, 138, 85, 0.09);
+    box-shadow: inset 2px 0 0 var(--jt-accent);
+  }
+
+  .cs-no {
+    width: 30px;
+    flex: none;
+    text-align: right;
+    padding-right: 10px;
+    color: var(--jt-text-mutedmore);
+    opacity: 0.65;
+    font-size: 0.85em;
+    user-select: none;
+  }
+
+  .cs-fd {
+    width: 18px;
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--jt-text-mutedmore);
+    padding: 0;
+    font: inherit;
+    line-height: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .cs-fd:hover {
+    color: var(--jt-text);
+  }
+
+  .cs-fd span {
+    display: inline-block;
+    transition: transform 0.12s ease;
+  }
+
+  .cs-fd[aria-expanded="false"] span {
+    transform: rotate(-90deg);
+  }
+
+  .cs-ind {
+    flex: none;
+    width: 2ch;
+    align-self: stretch;
+    border-left: 1px solid var(--jt-border-soft);
+  }
+
+  .cs-txt {
+    max-width: calc(var(--cs-wch) * 1ch);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .cs-fold-badge {
+    color: var(--jt-text-mutedmore);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-left: 6px;
+    font-size: 0.85em;
+  }
+
+  .cs-code.colors .k { color: var(--cs-k); }
+  .cs-code.colors .x { color: var(--cs-x); font-weight: 500; }
+  .cs-code.colors .n { color: var(--cs-n); }
+  .cs-code.colors .p { color: var(--cs-p); }
+  .cs-code.colors .q { color: var(--cs-q); }
+  .cs-code .pu { color: var(--cs-pu); }
+  .cs-code .hd { color: white; font-weight: 500; }
+
+  .cs-empty {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 8px;
+  }
+
+  .cs-empty-comment {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: 13px;
+    color: var(--cs-k);
+    margin: 0;
+  }
+
+  .cs-empty-copy {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-text-mutedmore);
+    margin: 0;
+  }
+
+  .cs-output-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--jt-border-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    font-size: 11px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  .cs-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .cs-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cs-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex: none;
+  }
+
+  .cs-tab:focus-visible,
+  .cs-seg-btn:focus-visible,
+  .cs-toggle-btn:focus-visible,
+  .cs-fd:focus-visible {
+    outline: 2px solid var(--jt-accent);
+    outline-offset: 2px;
+  }
+</style>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Header -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 48px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;">
+      <a href="/projects.html">PASSION PROJECTS</a> / CODESHAPE
+    </div>
+    <h1 class="jt-serif" style="font-size: 48px; font-weight: 500; color: var(--jt-text); line-height: 1.1;">codeshape</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 8px;">Read web text like formatted code.</div>
+    <p class="jt-stash-p" style="margin-top: 20px;">
+      codeshape is a local-only Chrome side panel extension that formats selected web text into indented clauses with color-coded meaning words.
+      Built for readers with ADHD, it turns dense paragraphs into scannable structure without sending a single word off your device.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="https://github.com/JordanTranchina/codeshape/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0 release</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/codeshape" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Interactive Demo -->
+  <section class="jt-sans jt-stash-section" aria-labelledby="demo-heading">
+    <h2 id="demo-heading" class="jt-serif jt-stash-h2">Try it live</h2>
+    <div class="cs-demo-card">
+      <!-- Top Toolbar -->
+      <div class="cs-toolbar">
+        <div class="cs-tabs" role="tablist" aria-label="Sample text presets">
+          <button type="button" role="tab" class="cs-tab" data-preset="paragraph" aria-selected="true" id="preset-paragraph">Paragraph</button>
+          <button type="button" role="tab" class="cs-tab" data-preset="heading-list" aria-selected="false" id="preset-heading-list">Heading &amp; list</button>
+        </div>
+        <div class="cs-controls">
+          <div class="cs-seg-group" role="group" aria-label="Line width">
+            <button type="button" class="cs-seg-btn" data-w="36" aria-pressed="false">Narrow</button>
+            <button type="button" class="cs-seg-btn" data-w="52" aria-pressed="true">Normal</button>
+            <button type="button" class="cs-seg-btn" data-w="80" aria-pressed="false">Wide</button>
+          </div>
+          <button type="button" class="cs-toggle-btn" id="toggle-colors" aria-pressed="true">Colors</button>
+          <div class="cs-seg-group" role="group" aria-label="Text size">
+            <button type="button" class="cs-seg-btn" id="font-dec" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+            <output class="cs-pct" id="font-size-label" aria-live="polite">100%</output>
+            <button type="button" class="cs-seg-btn" id="font-inc" aria-label="Increase text size" title="Increase text size">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Split -->
+      <div class="cs-demo-split">
+        <!-- Left Pane: Editable Input -->
+        <div class="cs-input-pane">
+          <label class="cs-pane-label" for="demo-input">Paste or edit text</label>
+          <textarea class="cs-textarea" id="demo-input" rows="9" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Right Pane: Live Formatted Output -->
+        <div class="cs-output-pane">
+          <div class="cs-code-scroll">
+            <div class="cs-code colors" id="code-output" aria-label="Formatted text output"></div>
+            <div class="cs-empty" id="demo-empty" hidden>
+              <pre class="cs-empty-comment">1  // waiting for text</pre>
+              <p class="cs-empty-copy">Paste a paragraph on the left or pick a sample preset above to see it formatted one clause per line.</p>
+            </div>
+          </div>
+
+          <div class="cs-output-footer">
+            <span id="reading-time">Reading time: &lt;1 min</span>
+            <div class="cs-legend" aria-label="Color key">
+              <span class="cs-legend-item"><span class="cs-dot" style="background: var(--cs-k);"></span>Connectors</span>
+              <span class="cs-legend-item"><span class="cs-dot" style="background: var(--cs-x);"></span>Negations</span>
+              <span class="cs-legend-item"><span class="cs-dot" style="background: var(--cs-n);"></span>Numbers</span>
+              <span class="cs-legend-item"><span class="cs-dot" style="background: var(--cs-p);"></span>Names</span>
+              <span class="cs-legend-item"><span class="cs-dot" style="background: var(--cs-q);"></span>Quotes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Situation -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Situation</h2>
+    <p class="jt-stash-p">
+      Long web articles, documentation pages, and dense paragraphs flatten sentence structure into wide blocks of prose.
+      For readers—especially readers with ADHD—tracking nested clauses, qualifiers, and negations across a wall of text often means re-reading the same sentence several times.
+    </p>
+  </section>
+
+  <!-- Task -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Task</h2>
+    <p class="jt-stash-p">
+      Build a lightweight Chrome side panel extension that formats any selected web text like code: one clause per line, indented to show hierarchy,
+      with syntax colors on key meaning words and click-to-fold sentences—while keeping every word strictly local inside the browser.
+    </p>
+    <p class="jt-stash-p">
+      The extension builds on the <a class="jt-inline-link" href="https://codeshape.vercel.app/" target="_blank" rel="noopener">codeshape</a> concept by Josh Oynick (inspired by Nate McGrady), bringing it directly into a live browser side panel.
+    </p>
+  </section>
+
+  <!-- Action -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Action</h2>
+    <p class="jt-stash-p">
+      I implemented codeshape as a Manifest V3 extension with a three-script pipeline and zero external backend:
+    </p>
+    <ul class="jt-stash-list" style="margin-top: 12px;">
+      <li><strong>Page selection capture (<code>content.js</code>).</strong> Runs on every page, waits 250&nbsp;ms after a selection settles, converts the selection to plain text while preserving headings (<code># text</code>), list items (<code>&bull;</code> / <code>1.</code>), and paragraph breaks, and messages the extension.</li>
+      <li><strong>Side panel &amp; per-tab state (<code>background.js</code>).</strong> Service worker that stores the latest selection per tab in <code>chrome.storage.session</code>, opens the side panel from the toolbar icon or the <code>Alt+Shift+C</code> keyboard shortcut, and injects <code>content.js</code> into open tabs on install or update.</li>
+      <li><strong>Pure client-side formatter (<code>panel.js</code>).</strong> Splits blocks into headings, lists, and paragraphs, breaks sentences into indented clauses, supports folding any multi-clause sentence, and highlights connectors (purple), negations (pink), numbers (orange), proper names (blue), and quotes (green).</li>
+      <li><strong>Reading controls &amp; one-click body text.</strong> Added Narrow / Normal / Wide line widths (36, 52, or 80 characters), text size from 70% to 200%, word color toggle, line numbers, indent guides, split long clauses, dark/light mode, a "Follows your selection" switch, and a "Select all body text" action targeting <code>&lt;article&gt;</code> or <code>&lt;main&gt;</code>—all saved locally in <code>chrome.storage.local</code>.</li>
+      <li><strong>Local-only privacy.</strong> As documented in <a class="jt-inline-link" href="https://github.com/JordanTranchina/codeshape/blob/main/PRIVACY.md" target="_blank" rel="noopener">PRIVACY.md</a>, codeshape never collects, transmits, sells, or shares personal data, browsing history, or page content. All formatting runs inside the browser using only <code>sidePanel</code>, <code>storage</code>, <code>scripting</code>, <code>tabs</code>, and <code>&lt;all_urls&gt;</code> permissions.</li>
+    </ul>
+  </section>
+
+  <!-- Result -->
+  <section class="jt-sans jt-stash-section" style="padding-bottom: 96px;">
+    <h2 class="jt-serif jt-stash-h2">Result</h2>
+    <p class="jt-stash-p">
+      Published <a class="jt-inline-link" href="https://github.com/JordanTranchina/codeshape/releases/tag/v1.0" target="_blank" rel="noopener">v1.0</a> on GitHub Releases as <code>codeshape-v1.0.zip</code> under the MIT License.
+      Anyone can download and unzip the release, enable Developer mode at <code>chrome://extensions</code>, and load it unpacked in Chrome, Dia, Edge, Brave, or Arc—then press <code>Alt+Shift+C</code> to start reading.
+    </p>
+    <p class="jt-stash-p">
+      The repository also includes a synced standalone prototype (<code>prototype/index.html</code>), an end-to-end Chromium Playwright test (<code>test/e2e.js</code>), and a GitHub Actions workflow that automatically builds release ZIPs on commits to <code>main</code>.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Interactive codeshape formatter (ported from codeshape/panel.js) -->
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const CONN = /^(and|but|or|so|because|although|though|while|which|who|whom|whose|if|when|where|after|before|unless|until|since|including|according|then|yet|than)$/i;
+      const NEG = /^(not|never|no|none|nothing|nobody|neither|nor|without|\w+n['’]t)$/i;
+      const NUMW = /^(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|half)$/i;
+      const ABBR = /\b(Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|etc|e\.g|i\.e)\.$/;
+
+      const PRESETS = {
+        paragraph: 'Dense web pages are hard to scan because long sentences hide their structure. When you read a "wall of text" in Chrome, your eyes never get a clear anchor, even if the idea is simple. codeshape fixes this in 3 steps: it splits clauses, indents details, and highlights key words.',
+        'heading-list': '# Why local-only matters\n• Your reading stays on your machine because codeshape never sends text to an external server.\n• It works offline in 1 click, supports "dark mode" natively, and doesn\'t require an account.\n• Press Alt+Shift+C in Chrome to open the side panel and follow your selection automatically.'
+      };
+
+      const state = {
+        w: 52,
+        colors: true,
+        pct: 100,
+        split: true,
+        text: PRESETS.paragraph,
+        folded: new Set()
+      };
+
+      function sentences(t) {
+        const parts = t.replace(/\s+/g, " ").trim().split(/(?<=[.!?]["”’)]?)\s+(?=["“(]?[A-Z0-9])/);
+        const out = [];
+        for (const p of parts) {
+          if (out.length && ABBR.test(out[out.length - 1])) out[out.length - 1] += " " + p;
+          else out.push(p);
+        }
+        return out.filter(Boolean);
+      }
+
+      function clauses(s) {
+        const out = [];
+        let inQ = false;
+        const words = s.split(" ");
+        let cur = [];
+        words.forEach((w, i) => {
+          const rest = words.length - i;
+          if (state.split && !inQ && i > 0 && cur.length >= 3 && rest >= 3 && CONN.test(w.replace(/[^\w’']/g, ""))) {
+            out.push(cur.join(" "));
+            cur = [];
+          }
+          cur.push(w);
+          const qs = (w.match(/["“”]/g) || []).length;
+          if (qs % 2) inQ = !inQ;
+          if (!inQ && /[,;:—–]$/.test(w) && rest > 2 && cur.length >= 2) {
+            out.push(cur.join(" "));
+            cur = [];
+          }
+        });
+        if (cur.length) out.push(cur.join(" "));
+        return out;
+      }
+
+      function tokens(line, first) {
+        const out = [];
+        const re = /([“"][^”"]*[”"]?)|([A-Za-z0-9’'.%-]+)|([,.;:!?—–()])|(\s+)|(.)/g;
+        let m, i = 0;
+        while ((m = re.exec(line))) {
+          const t = m[0];
+          let c = "";
+          if (m[1]) c = "q";
+          else if (m[3]) c = "pu";
+          else if (m[2]) {
+            const bare = t.replace(/[.]$/, "");
+            if (i === 0 && CONN.test(bare)) c = "k";
+            else if (NEG.test(bare)) c = "x";
+            else if (/^\d[\d,.%]*$/.test(bare) || NUMW.test(bare)) c = "n";
+            else if (/^[A-Z][\w’'-]*$/.test(bare) && !(first && i === 0)) c = "p";
+            if (/\.$/.test(t) && !/^(Dr|Mr|Mrs|Ms|St|Prof)\.$/.test(t)) {
+              out.push({ t: t.slice(0, -1), c });
+              out.push({ t: ".", c: "pu" });
+              i++;
+              continue;
+            }
+            i++;
+          }
+          out.push({ t, c });
+        }
+        return out;
+      }
+
+      const esc = (s) => s.replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+
+      function render() {
+        const code = $("code-output");
+        const empty = $("demo-empty");
+        const timeEl = $("reading-time");
+        const has = !!state.text.trim();
+        code.hidden = !has;
+        empty.hidden = has;
+        if (!has) {
+          code.innerHTML = "";
+          timeEl.textContent = "";
+          return;
+        }
+
+        const blocks = [];
+        for (const raw of state.text.split("\n")) {
+          const line = raw.trim();
+          if (!line) continue;
+          let m;
+          if ((m = line.match(/^#\s+(.*)$/))) blocks.push({ type: "h", text: m[1] });
+          else if ((m = line.match(/^([•*\-–]|\d+[.)])\s+(.*)$/))) blocks.push({ type: "li", marker: /\d/.test(m[1]) ? m[1] : "•", text: m[2] });
+          else blocks.push({ type: "p", text: line });
+        }
+
+        let n = 0, html = "", sid = 0, prev = null, underH = false;
+        const blank = () => {
+          html += `<div class="cs-ln"><span class="cs-no">${++n}</span><span class="cs-fd"></span></div>`;
+        };
+
+        for (const b of blocks) {
+          const joined = prev && b.type === "li" && (prev.type === "li" || prev.type === "h");
+          if (prev && !joined) blank();
+          if (b.type === "h") underH = true;
+          else if (b.type === "p") underH = false;
+          prev = b;
+
+          if (b.type === "h") {
+            html += `<div class="cs-ln"><span class="cs-no">${++n}</span><span class="cs-fd"></span><span class="cs-txt"><span class="hd">${esc(b.text)}</span></span></div>`;
+            continue;
+          }
+
+          const base = b.type === "li" && underH ? 1 : 0;
+          sentences(b.text).forEach((s) => {
+            const cl = clauses(s);
+            const id = sid++;
+            const folded = state.folded.has(id);
+            cl.forEach((c, ci) => {
+              if (folded && ci > 0) return;
+              const prep = ci > 1 && /^(in|of|to|for|from|with|by|on|at)\b/i.test(c);
+              const ind = base + (ci === 0 ? 0 : (prep ? 2 : 1));
+              const fold = ci === 0 && cl.length > 1
+                ? `<button type="button" class="cs-fd" data-s="${id}" aria-expanded="${!folded}" aria-label="${folded ? "Show" : "Hide"} the rest of this sentence"><span>&#x2304;</span></button>`
+                : `<span class="cs-fd"></span>`;
+              const toks = tokens(c, ci === 0)
+                .map((k) => (k.c ? `<span class="${k.c}">${esc(k.t)}</span>` : esc(k.t)))
+                .join("");
+              html += `<div class="cs-ln" data-s="${id}"><span class="cs-no">${++n}</span>${fold}${'<span class="cs-ind"></span>'.repeat(ind)}<span class="cs-txt">${toks}${folded ? `<span class="cs-fold-badge">&hellip; ${cl.length - 1} more</span>` : ""}</span></div>`;
+            });
+          });
+        }
+
+        code.innerHTML = html;
+        const words = state.text.trim().split(/\s+/).length;
+        const mins = Math.round(words / 230);
+        timeEl.textContent = "Reading time: " + (mins < 1 ? "<1 min" : mins === 1 ? "1 min" : mins + " mins");
+      }
+
+      function apply() {
+        const root = document.documentElement.style;
+        root.setProperty("--cs-wch", state.w);
+        root.setProperty("--cs-size", (13 * state.pct / 100) + "px");
+        document.querySelectorAll("[data-w]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(+btn.dataset.w === state.w));
+        });
+        $("toggle-colors").setAttribute("aria-pressed", String(state.colors));
+        $("code-output").classList.toggle("colors", state.colors);
+        $("font-size-label").textContent = state.pct + "%";
+        $("font-dec").disabled = state.pct <= 70;
+        $("font-inc").disabled = state.pct >= 200;
+      }
+
+      const inputEl = $("demo-input");
+      const codeEl = $("code-output");
+
+      inputEl.value = state.text;
+
+      inputEl.addEventListener("input", () => {
+        state.text = inputEl.value;
+        state.folded = new Set();
+        render();
+      });
+
+      document.querySelectorAll(".cs-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cs-tab").forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          state.text = PRESETS[btn.dataset.preset] || "";
+          state.folded = new Set();
+          inputEl.value = state.text;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-w]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.w = +btn.dataset.w;
+          apply();
+        });
+      });
+
+      $("toggle-colors").addEventListener("click", () => {
+        state.colors = !state.colors;
+        apply();
+      });
+
+      $("font-dec").addEventListener("click", () => {
+        state.pct = Math.max(70, state.pct - 10);
+        apply();
+      });
+
+      $("font-inc").addEventListener("click", () => {
+        state.pct = Math.min(200, state.pct + 10);
+        apply();
+      });
+
+      codeEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button.cs-fd");
+        if (!btn) return;
+        const id = +btn.dataset.s;
+        if (state.folded.has(id)) state.folded.delete(id);
+        else state.folded.add(id);
+        render();
+      });
+
+      codeEl.addEventListener("mouseover", (e) => {
+        const ln = e.target.closest(".cs-ln[data-s]");
+        codeEl.querySelectorAll(".cs-ln.hl").forEach((x) => x.classList.remove("hl"));
+        if (ln) codeEl.querySelectorAll(`.cs-ln[data-s="${ln.dataset.s}"]`).forEach((x) => x.classList.add("hl"));
+      });
+
+      codeEl.addEventListener("mouseleave", () => {
+        codeEl.querySelectorAll(".cs-ln.hl").forEach((x) => x.classList.remove("hl"));
+      });
+
+      render();
+      apply();
+    })();
+  </script>
+
+  <!-- Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
