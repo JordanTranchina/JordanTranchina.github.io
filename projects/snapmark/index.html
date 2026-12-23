@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/snapmark/">
+  <title>SnapMark | A small macOS menu bar app for instant screenshot capture and markup</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="SnapMark is a small macOS menu bar app for instant screenshot capture and markup. Try the live HTML5 canvas markup demo and read how it was built.">
+  <meta property="og:title" content="SnapMark" />
+  <meta property="og:description" content="SnapMark is a small macOS menu bar app for instant screenshot capture and markup. Capture with default macOS keys, annotate with single-keystroke tools, and save straight back to the Desktop." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/snapmark/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    --jt-bg: oklch(0.17 0.014 70);
+    --jt-bg-footer: oklch(0.1 0.012 70);
+    --jt-text: oklch(0.92 0.01 70);
+    --jt-text-muted: oklch(0.8 0.02 70);
+    --jt-text-mutedmore: oklch(0.6 0.02 70);
+    --jt-border: oklch(0.38 0.02 70);
+    --jt-border-soft: oklch(0.32 0.02 70);
+    --jt-card-bg: oklch(0.2 0.016 70);
+    --jt-accent: #d98a55;
+    --jt-accent-hover: #e49a68;
+    --sm-window-bg: #1c1612;
+    --sm-toolbar-bg: #251d18;
+    --sm-stage-bg: #16110e;
+    --sm-espresso-dark: #120d0a;
+  }
+
+  body {
+    background: var(--jt-bg);
+    color: var(--jt-text);
+  }
+
+  .jt-serif {
+    font-family: "Newsreader", Georgia, serif;
+  }
+
+  .jt-sans {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .jt-theme a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jt-theme a:hover {
+    opacity: 0.75;
+  }
+
+  .jt-social-icon {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.85;
+  }
+
+  .jt-social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Nav */
+  .jt-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 50;
+    background: var(--jt-bg);
+  }
+
+  .jt-nav-links {
+    display: none;
+  }
+
+  .jt-hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .jt-hamburger span {
+    height: 2px;
+    background: white;
+    display: block;
+  }
+
+  .jt-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--jt-bg-footer);
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .jt-mobile-menu.jt-open {
+    display: flex;
+  }
+
+  .jt-mobile-menu a {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 24px;
+    color: var(--jt-text);
+    letter-spacing: 0.04em;
+  }
+
+  .jt-mobile-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-nav {
+      height: 88px;
+      padding: 0 56px;
+    }
+
+    .jt-nav-links {
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: white;
+      font-weight: 500;
+    }
+
+    .jt-hamburger,
+    .jt-mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Showcase shared typography & buttons */
+  .jt-showcase-section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  .jt-showcase-h2 {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 24px;
+  }
+
+  .jt-showcase-p {
+    max-width: 680px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-theme a.jt-inline-link {
+    color: var(--jt-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jt-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .jt-theme a.jt-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 26px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--jt-accent);
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .jt-theme a.jt-button-primary {
+    background: var(--jt-accent);
+    color: var(--sm-espresso-dark);
+    font-weight: 600;
+  }
+
+  .jt-theme a.jt-button-primary:hover {
+    background: var(--jt-accent-hover);
+    opacity: 1;
+  }
+
+  .jt-theme a.jt-button-secondary {
+    color: var(--jt-accent);
+  }
+
+  .jt-theme a.jt-button-secondary:hover {
+    background: rgba(217, 138, 85, 0.12);
+    opacity: 1;
+  }
+
+  /* Interactive Editor Window */
+  .sm-window {
+    border-radius: 16px;
+    background: var(--sm-window-bg);
+    border: 1px solid rgba(216, 207, 198, 0.14);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+
+  .sm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 16px;
+    background: var(--sm-toolbar-bg);
+    border-bottom: 1px solid rgba(216, 207, 198, 0.12);
+  }
+
+  .sm-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sm-traffic-lights {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+  }
+
+  .sm-traffic-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .sm-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(216, 207, 198, 0.16);
+    margin: 0 4px;
+  }
+
+  .sm-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: rgba(216, 207, 198, 0.78);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    padding: 0;
+  }
+
+  .sm-icon-btn:hover {
+    color: #f5efe8;
+    background: rgba(216, 207, 198, 0.12);
+  }
+
+  .sm-icon-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .sm-icon-btn.sm-active {
+    background: var(--jt-accent);
+    color: var(--sm-espresso-dark);
+  }
+
+  .sm-swatch-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 2px;
+  }
+
+  .sm-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    padding: 0;
+    opacity: 0.8;
+    transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .sm-swatch:hover {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .sm-swatch.sm-active {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--sm-toolbar-bg), 0 0 0 4px #f5efe8;
+  }
+
+  .sm-emoji-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sm-emoji-trigger {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(216, 207, 198, 0.18);
+    background: rgba(20, 15, 11, 0.55);
+    color: #f5efe8;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sm-emoji-trigger:hover {
+    background: rgba(216, 207, 198, 0.14);
+  }
+
+  .sm-emoji-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    display: none;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 10px;
+    background: #251d18;
+    border: 1px solid rgba(216, 207, 198, 0.2);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .sm-emoji-popover.sm-open {
+    display: flex;
+  }
+
+  .sm-emoji-opt {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sm-emoji-opt:hover,
+  .sm-emoji-opt.sm-active {
+    background: rgba(217, 138, 85, 0.25);
+  }
+
+  .sm-action-btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid rgba(216, 207, 198, 0.18);
+    background: transparent;
+    color: #e4dcd3;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .sm-action-btn:hover {
+    background: rgba(216, 207, 198, 0.12);
+    color: #ffffff;
+  }
+
+  .sm-action-btn.sm-primary {
+    border-color: var(--jt-accent);
+    background: var(--jt-accent);
+    color: var(--sm-espresso-dark);
+    font-weight: 600;
+  }
+
+  .sm-action-btn.sm-primary:hover {
+    background: var(--jt-accent-hover);
+    border-color: var(--jt-accent-hover);
+    color: var(--sm-espresso-dark);
+  }
+
+  /* Notice banner for invalid uploads or feedback */
+  .sm-notice {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(216, 207, 198, 0.12);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+  }
+
+  .sm-notice.sm-info {
+    background: rgba(217, 138, 85, 0.14);
+    color: #f5efe8;
+  }
+
+  .sm-notice.sm-visible {
+    display: flex;
+  }
+
+  .sm-notice-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+
+  /* Canvas Stage */
+  .sm-stage {
+    position: relative;
+    background-color: var(--sm-stage-bg);
+    background-image: radial-gradient(rgba(216, 207, 198, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    min-height: 440px;
+    height: 540px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sm-viewport {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px 64px;
+  }
+
+  .sm-canvas-wrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  #sm-canvas {
+    display: block;
+    border-radius: 10px;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+  }
+
+  /* Inline Text Caption Overlay */
+  .sm-text-editor {
+    position: absolute;
+    display: none;
+    z-index: 20;
+    min-width: 140px;
+    max-width: 340px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 2px solid var(--jt-accent);
+    background: #ffffff;
+    color: #120d0a;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    outline: none;
+  }
+
+  /* Floating Bottom Pills */
+  .sm-pill {
+    position: absolute;
+    bottom: 14px;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(37, 29, 24, 0.94);
+    border: 1px solid rgba(216, 207, 198, 0.16);
+    color: #e4dcd3;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(6px);
+  }
+
+  .sm-pill-left {
+    left: 14px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .sm-pill-left:hover {
+    border-color: var(--jt-accent);
+    background: rgba(45, 35, 29, 0.98);
+  }
+
+  .sm-pill-right {
+    right: 14px;
+    gap: 10px;
+  }
+
+  .sm-pill-btn {
+    background: none;
+    border: none;
+    color: #e4dcd3;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 3px;
+    line-height: 1;
+  }
+
+  .sm-pill-btn:hover {
+    color: var(--jt-accent);
+  }
+
+  .sm-pill-fit {
+    color: var(--jt-accent);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .sm-pill-fit:hover {
+    color: var(--jt-accent-hover);
+  }
+
+  .sm-hint-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(20, 15, 11, 0.7);
+    border-top: 1px solid rgba(216, 207, 198, 0.08);
+    font-size: 12px;
+    color: var(--jt-text-mutedmore);
+  }
+
+  /* Command Palette Modal */
+  .sm-palette-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 56px;
+    background: rgba(12, 9, 7, 0.62);
+    backdrop-filter: blur(3px);
+  }
+
+  .sm-palette-backdrop.sm-open {
+    display: flex;
+  }
+
+  .sm-palette {
+    width: min(460px, calc(100% - 32px));
+    border-radius: 12px;
+    background: #231b16;
+    border: 1px solid rgba(216, 207, 198, 0.2);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+
+  .sm-palette-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(216, 207, 198, 0.12);
+  }
+
+  .sm-palette-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #f5efe8;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .sm-palette-input::placeholder {
+    color: var(--jt-text-mutedmore);
+  }
+
+  .sm-palette-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+
+  .sm-palette-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #e4dcd3;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sm-palette-item:hover,
+  .sm-palette-item.sm-selected {
+    background: rgba(217, 138, 85, 0.22);
+    color: #ffffff;
+  }
+
+  .sm-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(216, 207, 198, 0.16);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: var(--jt-text-muted);
+  }
+
+  /* STAR & Capability Cards */
+  .sm-star-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .sm-star-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sm-card {
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 14px;
+    padding: 28px 30px;
+  }
+
+  .sm-card-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+    margin-bottom: 8px;
+  }
+
+  .sm-card-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 12px;
+  }
+
+  .sm-card-body {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .sm-shortcut-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .sm-shortcut-table td {
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(216, 207, 198, 0.1);
+    color: var(--jt-text-muted);
+    vertical-align: top;
+  }
+
+  .sm-shortcut-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sm-shortcut-table td:first-child {
+    width: 112px;
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+
+  .sm-code-block {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: rgba(18, 13, 10, 0.85);
+    border: 1px solid rgba(216, 207, 198, 0.12);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    color: #f5efe8;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 639px) {
+    .sm-stage {
+      height: 430px;
+      min-height: 360px;
+    }
+
+    .sm-viewport {
+      padding: 16px 12px 62px;
+    }
+
+    .sm-pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      gap: 6px;
+    }
+
+    #sm-dims,
+    .sm-dims-divider {
+      display: none;
+    }
+
+    .sm-card {
+      padding: 22px;
+    }
+  }
+</style>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Hero -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 44px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;">
+      <a href="/projects.html">PASSION PROJECTS</a> / SNAPMARK
+    </div>
+    <h1 class="jt-serif" style="font-size: 52px; font-weight: 500; color: var(--jt-text); line-height: 1.08;">SnapMark</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 10px; max-width: 680px;">
+      A small macOS menu bar app for instant screenshot capture and markup.
+    </div>
+    <p class="jt-showcase-p" style="margin-top: 18px;">
+      Capture screenshots with the default macOS keys, open them immediately in a fast keyboard-first editor, and crop, redact, or annotate before saving straight back to the Desktop.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="#snapmark-editor">Try the live editor</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/SnapMark" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Interactive Markup Demo -->
+  <section id="snapmark-editor" aria-label="Interactive SnapMark Editor" class="jt-sans jt-showcase-section" style="scroll-margin-top: 104px;">
+    <div class="sm-window">
+      <!-- Top Toolbar -->
+      <div class="sm-toolbar">
+        <div class="sm-toolbar-group">
+          <div class="sm-traffic-lights" aria-hidden="true">
+            <span class="sm-traffic-dot" style="background: #ff5f56;"></span>
+            <span class="sm-traffic-dot" style="background: #ffbd2e;"></span>
+            <span class="sm-traffic-dot" style="background: #27c93f;"></span>
+          </div>
+
+          <div class="sm-toolbar-group" role="toolbar" aria-label="Annotation tools">
+            <button type="button" class="sm-icon-btn" data-tool="crop" title="Crop (C)" aria-label="Crop (C)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
+                <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn sm-active" data-tool="arrow" title="Arrow (A)" aria-label="Arrow (A)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="19" x2="19" y2="5"></line>
+                <polyline points="9 5 19 5 19 15"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="rectangle" title="Rectangle (R)" aria-label="Rectangle (R)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="blackout" title="Blackout (B)" aria-label="Blackout (B)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="4" y="6" width="16" height="12" rx="2"></rect>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="emoji" title="Emoji (E)" aria-label="Emoji (E)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="pen" title="Pen (P)" aria-label="Pen (P)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                <path d="M2 2l7.586 7.586"></path>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="step" title="Steps (S)" aria-label="Steps (S)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M11 9l2-1v8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+            <button type="button" class="sm-icon-btn" data-tool="text" title="Text (T)" aria-label="Text (T)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                <line x1="9" y1="20" x2="15" y2="20"></line>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+              </svg>
+            </button>
+          </div>
+
+          <span class="sm-divider" aria-hidden="true"></span>
+
+          <div class="sm-swatch-group" role="group" aria-label="Annotation colors">
+            <button type="button" class="sm-swatch sm-active" data-color="#d98a55" style="background: #d98a55;" aria-label="Copper" title="Copper"></button>
+            <button type="button" class="sm-swatch" data-color="#ef4444" style="background: #ef4444;" aria-label="Coral Red" title="Coral Red"></button>
+            <button type="button" class="sm-swatch" data-color="#f59e0b" style="background: #f59e0b;" aria-label="Amber" title="Amber"></button>
+            <button type="button" class="sm-swatch" data-color="#10b981" style="background: #10b981;" aria-label="Emerald" title="Emerald"></button>
+            <button type="button" class="sm-swatch" data-color="#ffffff" style="background: #ffffff;" aria-label="White" title="White"></button>
+          </div>
+
+          <div class="sm-emoji-picker-wrap">
+            <button type="button" id="sm-emoji-btn" class="sm-emoji-trigger" title="Choose emoji stamp" aria-label="Choose emoji stamp">
+              <span id="sm-emoji-current">😀</span>
+            </button>
+            <div id="sm-emoji-popover" class="sm-emoji-popover" role="listbox" aria-label="Emoji choices">
+              <button type="button" class="sm-emoji-opt sm-active" data-emoji="😀">😀</button>
+              <button type="button" class="sm-emoji-opt" data-emoji="👀">👀</button>
+              <button type="button" class="sm-emoji-opt" data-emoji="🔥">🔥</button>
+              <button type="button" class="sm-emoji-opt" data-emoji="✅">✅</button>
+              <button type="button" class="sm-emoji-opt" data-emoji="🔒">🔒</button>
+              <button type="button" class="sm-emoji-opt" data-emoji="⭐">⭐</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm-toolbar-group">
+          <button type="button" id="sm-rotate-btn" class="sm-icon-btn" title="Rotate 90° clockwise (⌘R)" aria-label="Rotate 90 degrees">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+              <polyline points="21 3 21 8 16 8"></polyline>
+            </svg>
+          </button>
+          <button type="button" id="sm-undo-btn" class="sm-icon-btn" title="Undo (⌘Z)" aria-label="Undo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7v6h6"></path>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+            </svg>
+          </button>
+          <button type="button" id="sm-redo-btn" class="sm-icon-btn" title="Redo (⇧⌘Z)" aria-label="Redo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 7v6h-6"></path>
+              <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+            </svg>
+          </button>
+          <input type="file" id="sm-file-input" accept="image/*" style="display: none;">
+          <button type="button" id="sm-open-btn" class="sm-action-btn">Open Image...</button>
+          <button type="button" id="sm-reset-btn" class="sm-action-btn">Reset</button>
+          <button type="button" id="sm-download-btn" class="sm-action-btn sm-primary">Download PNG</button>
+        </div>
+      </div>
+
+      <!-- Inline Status / Error Notice -->
+      <div id="sm-notice" class="sm-notice" role="status" aria-live="polite">
+        <span id="sm-notice-text"></span>
+        <button type="button" id="sm-notice-close" class="sm-notice-close" aria-label="Dismiss notice">&times;</button>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="sm-stage">
+        <div id="sm-viewport" class="sm-viewport">
+          <div id="sm-canvas-wrap" class="sm-canvas-wrap">
+            <canvas id="sm-canvas" width="1280" height="720" aria-label="SnapMark interactive screenshot markup canvas"></canvas>
+            <input type="text" id="sm-text-editor" class="sm-text-editor" placeholder="Type caption, Enter to save" aria-label="Caption text">
+          </div>
+        </div>
+
+        <!-- Bottom-Left Floating Pill: ⌘K Commands -->
+        <button type="button" id="sm-commands-pill" class="sm-pill sm-pill-left" aria-label="Open Command Palette (⌘K)">
+          <span style="color: var(--jt-accent); font-weight: 600;">⌘K</span>
+          <span>Commands</span>
+        </button>
+
+        <!-- Bottom-Right Floating Pill: Dimensions & Zoom -->
+        <div class="sm-pill sm-pill-right" aria-label="Canvas dimensions and zoom">
+          <span id="sm-dims" style="color: var(--jt-text-mutedmore); font-variant-numeric: tabular-nums;">1280 × 720</span>
+          <span class="sm-dims-divider" style="width: 1px; height: 12px; background: rgba(216, 207, 198, 0.18);"></span>
+          <button type="button" id="sm-zoom-out" class="sm-pill-btn" aria-label="Zoom out">−</button>
+          <span id="sm-zoom-value" style="min-width: 38px; text-align: center; font-variant-numeric: tabular-nums;">100%</span>
+          <button type="button" id="sm-zoom-in" class="sm-pill-btn" aria-label="Zoom in">+</button>
+          <button type="button" id="sm-zoom-fit" class="sm-pill-btn sm-pill-fit">Fit</button>
+        </div>
+
+        <!-- Command Palette Overlay -->
+        <div id="sm-palette-backdrop" class="sm-palette-backdrop" role="dialog" aria-modal="true" aria-label="SnapMark Command Palette">
+          <div class="sm-palette">
+            <div class="sm-palette-input-wrap">
+              <span style="color: var(--jt-accent); font-weight: 600; font-size: 13px;">⌘K</span>
+              <input type="text" id="sm-palette-input" class="sm-palette-input" placeholder="Search tools, colors, rotate, zoom, export..." autocomplete="off">
+              <span class="sm-kbd">Esc</span>
+            </div>
+            <div id="sm-palette-list" class="sm-palette-list" role="listbox"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Keyboard Hint Bar -->
+      <div class="sm-hint-bar">
+        <span id="sm-tool-hint">Arrow (A): Drag on the screenshot to point at a detail.</span>
+        <span>Shortcuts: <span class="sm-kbd">C</span> <span class="sm-kbd">A</span> <span class="sm-kbd">R</span> <span class="sm-kbd">B</span> <span class="sm-kbd">E</span> <span class="sm-kbd">P</span> <span class="sm-kbd">S</span> <span class="sm-kbd">T</span> &middot; <span class="sm-kbd">⌘Z</span> Undo &middot; <span class="sm-kbd">⌘K</span> Palette</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAR Storytelling: How it was built -->
+  <section class="jt-sans jt-showcase-section">
+    <h2 class="jt-serif jt-showcase-h2">How it was built</h2>
+    <div class="sm-star-grid">
+      <article class="sm-card">
+        <div class="sm-card-eyebrow">01 / Situation</div>
+        <h3 class="jt-serif sm-card-title">Situation</h3>
+        <p class="sm-card-body">
+          Taking a screenshot on macOS is instant, but marking it up usually means hunting for the file on the Desktop, opening Preview, clicking through nested menus, and exporting a second copy.
+        </p>
+      </article>
+
+      <article class="sm-card">
+        <div class="sm-card-eyebrow">02 / Task</div>
+        <h3 class="jt-serif sm-card-title">Task</h3>
+        <p class="sm-card-body">
+          Build a lightweight macOS menu bar utility for macOS 13 (Ventura) or later that captures with the default screenshot keys, opens a keyboard-first markup canvas, and saves the annotated PNG straight back to the Desktop without needing Accessibility permissions.
+        </p>
+      </article>
+
+      <article class="sm-card">
+        <div class="sm-card-eyebrow">03 / Action</div>
+        <h3 class="jt-serif sm-card-title">Action</h3>
+        <p class="sm-card-body">
+          Built natively in Swift using Carbon <code style="color: var(--jt-text);">RegisterEventHotKey</code> (<code style="color: var(--jt-text);">HotKeyManager.swift</code>) to register <code style="color: var(--jt-text);">⌘⇧3</code>, <code style="color: var(--jt-text);">⌘⇧4</code>, and <code style="color: var(--jt-text);">⌘⇧5</code>, <code style="color: var(--jt-text);">/usr/sbin/screencapture</code> (<code style="color: var(--jt-text);">Capture.swift</code>), a 3-second bottom-left floating preview (<code style="color: var(--jt-text);">ThumbnailPanel.swift</code>), a 12-image recent start window, and a custom editor canvas (<code style="color: var(--jt-text);">CanvasView.swift</code>, <code style="color: var(--jt-text);">Annotation.swift</code>) with 8 tools, zoom up to 8&times;, and a <code style="color: var(--jt-text);">⌘K</code> command palette—packaged via <code style="color: var(--jt-text);">build.sh</code>.
+        </p>
+      </article>
+
+      <article class="sm-card">
+        <div class="sm-card-eyebrow">04 / Result</div>
+        <h3 class="jt-serif sm-card-title">Result</h3>
+        <p class="sm-card-body">
+          Every capture writes immediately to the Desktop using standard macOS filenames, surfaces a clickable 3-second thumbnail preview (hover to hold), and overwrites the same file on <code style="color: var(--jt-text);">⌘S</code>. Existing images can also be edited via <strong>Open Image…</strong>, Finder's <strong>Open With</strong>, drag-and-drop onto the app icon, or the 12-image start window.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Verified Capabilities & Keyboard Shortcuts -->
+  <section class="jt-sans jt-showcase-section" style="padding-bottom: 96px;">
+    <h2 class="jt-serif jt-showcase-h2">Capabilities &amp; keyboard shortcuts</h2>
+    <div class="sm-star-grid">
+      <div class="sm-card">
+        <div class="sm-card-eyebrow">Capture &amp; Local Build</div>
+        <h3 class="jt-serif sm-card-title">System shortcuts &amp; setup</h3>
+        <table class="sm-shortcut-table">
+          <tbody>
+            <tr>
+              <td><span class="sm-kbd">⌘⇧3</span></td>
+              <td>Capture the main display directly to Desktop</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘⇧4</span></td>
+              <td>Select an area (press Space for a window, Esc to cancel)</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘⇧5</span></td>
+              <td>Show the macOS screenshot toolbar</td>
+            </tr>
+            <tr>
+              <td>Permissions</td>
+              <td>Uses the Carbon hotkey API so it needs <strong>Screen Recording</strong> permission only—no Accessibility permission required.</td>
+            </tr>
+            <tr>
+              <td>Workflow</td>
+              <td>3-second bottom-left floating preview, 12-image recent start window, Launch at Login, and pinch-to-zoom up to 8&times;.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="sm-code-block">
+          ./build.sh install
+        </div>
+        <p style="font-size: 13px; color: var(--jt-text-mutedmore); margin-top: 10px; line-height: 1.6;">
+          Requires macOS 13 (Ventura) or later and Xcode Command Line Tools. Builds, signs (ad-hoc by default or via <code style="color: var(--jt-text-muted);">SIGN_ID</code>), copies <code style="color: var(--jt-text-muted);">build/SnapMark.app</code> to <code style="color: var(--jt-text-muted);">/Applications</code>, and launches it.
+        </p>
+      </div>
+
+      <div class="sm-card">
+        <div class="sm-card-eyebrow">Editor Reference</div>
+        <h3 class="jt-serif sm-card-title">Markup tools &amp; keys</h3>
+        <table class="sm-shortcut-table">
+          <tbody>
+            <tr>
+              <td><span class="sm-kbd">C</span></td>
+              <td>Crop — drag a region to crop immediately on release</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">A</span> / <span class="sm-kbd">R</span> / <span class="sm-kbd">P</span></td>
+              <td>Arrow, Rectangle, and freehand Pen tools</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">B</span></td>
+              <td>Blackout — solid black redaction box replacing pixels</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">E</span></td>
+              <td>Emoji — click to stamp, drag outward to size, or drag to move</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">S</span></td>
+              <td>Step — numbered circle badges (1, 2, 3…) that renumber on undo</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">T</span></td>
+              <td>Text caption — click to add, Return to commit, double-click to edit</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘Z</span> / <span class="sm-kbd">⇧⌘Z</span></td>
+              <td>Undo and Redo (including crops and 90&deg; rotations)</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘R</span> / <span class="sm-kbd">⌘⇧R</span></td>
+              <td>Rotate 90&deg; right or left</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘+</span> <span class="sm-kbd">⌘−</span> <span class="sm-kbd">⌘0</span></td>
+              <td>Zoom in, zoom out, and zoom to fit</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘K</span></td>
+              <td>Command palette with live search across all actions</td>
+            </tr>
+            <tr>
+              <td><span class="sm-kbd">⌘C</span> / <span class="sm-kbd">⌘S</span></td>
+              <td>Copy to clipboard or save directly over the Desktop file</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Analytics & Nav Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+
+  <!-- Interactive SnapMark Canvas Editor -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('sm-canvas');
+      const ctx = canvas.getContext('2d');
+      const viewport = document.getElementById('sm-viewport');
+      const canvasWrap = document.getElementById('sm-canvas-wrap');
+      const textEditor = document.getElementById('sm-text-editor');
+      const dimsEl = document.getElementById('sm-dims');
+      const zoomValueEl = document.getElementById('sm-zoom-value');
+      const toolHintEl = document.getElementById('sm-tool-hint');
+      const noticeEl = document.getElementById('sm-notice');
+      const noticeTextEl = document.getElementById('sm-notice-text');
+      const noticeCloseEl = document.getElementById('sm-notice-close');
+      const undoBtn = document.getElementById('sm-undo-btn');
+      const redoBtn = document.getElementById('sm-redo-btn');
+      const rotateBtn = document.getElementById('sm-rotate-btn');
+      const openBtn = document.getElementById('sm-open-btn');
+      const resetBtn = document.getElementById('sm-reset-btn');
+      const downloadBtn = document.getElementById('sm-download-btn');
+      const fileInput = document.getElementById('sm-file-input');
+      const emojiBtn = document.getElementById('sm-emoji-btn');
+      const emojiCurrent = document.getElementById('sm-emoji-current');
+      const emojiPopover = document.getElementById('sm-emoji-popover');
+      const commandsPill = document.getElementById('sm-commands-pill');
+      const paletteBackdrop = document.getElementById('sm-palette-backdrop');
+      const paletteInput = document.getElementById('sm-palette-input');
+      const paletteList = document.getElementById('sm-palette-list');
+      const zoomOutBtn = document.getElementById('sm-zoom-out');
+      const zoomInBtn = document.getElementById('sm-zoom-in');
+      const zoomFitBtn = document.getElementById('sm-zoom-fit');
+      const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
+      const swatchButtons = Array.from(document.querySelectorAll('[data-color]'));
+      const emojiOptions = Array.from(document.querySelectorAll('[data-emoji]'));
+
+      const TOOL_HINTS = {
+        crop: 'Crop (C): Drag a region to crop immediately on release.',
+        arrow: 'Arrow (A): Drag on the screenshot to point at a detail.',
+        rectangle: 'Rectangle (R): Drag to highlight a UI section.',
+        blackout: 'Blackout (B): Drag a solid black box to redact sensitive text.',
+        emoji: 'Emoji (E): Click to stamp, drag outward to size, or drag an existing emoji to move it.',
+        pen: 'Pen (P): Draw freehand markup anywhere on the canvas.',
+        step: 'Steps (S): Click to place numbered callouts (1, 2, 3…) that renumber on undo.',
+        text: 'Text (T): Click to add a caption (Enter to save, Esc to cancel). Double-click existing text to edit.'
+      };
+
+      const COLOR_NAMES = {
+        '#d98a55': 'Copper',
+        '#ef4444': 'Coral Red',
+        '#f59e0b': 'Amber',
+        '#10b981': 'Emerald',
+        '#ffffff': 'White'
+      };
+
+      let activeTool = 'arrow';
+      let activeColor = '#d98a55';
+      let activeTextColor = '#120d0a';
+      let activeEmoji = '😀';
+      let zoomMode = 'fit'; // 'fit' or 'manual'
+      let zoomScale = 1;
+
+      // Offscreen base image canvas
+      let baseCanvas = document.createElement('canvas');
+      let annotations = [];
+      let history = [];
+      let historyIndex = -1;
+
+      // Pointer interaction state
+      let isDrawing = false;
+      let startPt = null;
+      let currentPt = null;
+      let draftAnnotation = null;
+      let draggingEmojiIndex = -1;
+      let emojiDragOffset = { x: 0, y: 0 };
+
+      // Inline text edit state
+      let editingTextIndex = -1;
+      let editingTextPos = null;
+
+      // Command palette state
+      let paletteOpen = false;
+      let paletteSelectedIdx = 0;
+      let filteredCommands = [];
+
+      function showNotice(message, isInfo) {
+        noticeTextEl.textContent = message;
+        noticeEl.classList.toggle('sm-info', Boolean(isInfo));
+        noticeEl.classList.add('sm-visible');
+      }
+
+      function hideNotice() {
+        noticeEl.classList.remove('sm-visible');
+      }
+
+      noticeCloseEl.addEventListener('click', hideNotice);
+
+      function drawRoundedRect(context, x, y, w, h, r) {
+        const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.arcTo(x + w, y, x + w, y + h, radius);
+        context.arcTo(x + w, y + h, x, y + h, radius);
+        context.arcTo(x, y + h, x, y, radius);
+        context.arcTo(x, y, x + w, y, radius);
+        context.closePath();
+      }
+
+      // Build the clean preloaded 1280x720 sample macOS Preferences screenshot
+      function createSampleBaseCanvas() {
+        const off = document.createElement('canvas');
+        off.width = 1280;
+        off.height = 720;
+        const c = off.getContext('2d');
+
+        // Subtle dark desk backdrop
+        const bgGrad = c.createLinearGradient(0, 0, 1280, 720);
+        bgGrad.addColorStop(0, '#181310');
+        bgGrad.addColorStop(1, '#120d0a');
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, 1280, 720);
+
+        // Centered macOS Preferences window
+        const wx = 120;
+        const wy = 72;
+        const ww = 1040;
+        const wh = 576;
+
+        c.save();
+        c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        c.shadowBlur = 40;
+        c.shadowOffsetY = 18;
+        drawRoundedRect(c, wx, wy, ww, wh, 18);
+        c.fillStyle = '#1f1a17';
+        c.fill();
+        c.restore();
+
+        drawRoundedRect(c, wx, wy, ww, wh, 18);
+        c.strokeStyle = 'rgba(216, 207, 198, 0.16)';
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        // Titlebar
+        c.save();
+        drawRoundedRect(c, wx, wy, ww, wh, 18);
+        c.clip();
+        c.fillStyle = '#2a221d';
+        c.fillRect(wx, wy, ww, 56);
+        c.fillStyle = 'rgba(216, 207, 198, 0.1)';
+        c.fillRect(wx, wy + 56, ww, 1);
+
+        // Traffic lights
+        const dots = ['#ff5f56', '#ffbd2e', '#27c93f'];
+        dots.forEach((col, i) => {
+          c.beginPath();
+          c.arc(wx + 30 + i * 22, wy + 28, 6.5, 0, Math.PI * 2);
+          c.fillStyle = col;
+          c.fill();
+        });
+
+        // Window title
+        c.fillStyle = '#b4a89c';
+        c.font = '500 17px "IBM Plex Sans", system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('SnapMark Preferences — General', wx + ww / 2, wy + 28);
+
+        // Rows
+        const rows = [
+          {
+            y: wy + 96,
+            title: 'Save Destination',
+            subtitle: 'Automatically write annotated PNGs back to Desktop',
+            pill: '~/Desktop',
+            mono: false
+          },
+          {
+            y: wy + 244,
+            title: 'Cloud Sync Token',
+            subtitle: 'Personal key for optional backup',
+            pill: 'sm_live_9f83a7c1d4e20b',
+            mono: true
+          },
+          {
+            y: wy + 392,
+            title: 'Global Capture Shortcut',
+            subtitle: 'Intercepts macOS screenshot keys via Carbon API',
+            pill: '⌘  ⇧  4',
+            mono: true
+          }
+        ];
+
+        rows.forEach((row) => {
+          const rx = wx + 56;
+          const rw = ww - 112;
+          const rh = 114;
+
+          drawRoundedRect(c, rx, row.y, rw, rh, 12);
+          c.fillStyle = 'rgba(20, 15, 11, 0.56)';
+          c.fill();
+          c.strokeStyle = 'rgba(216, 207, 198, 0.11)';
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          c.textAlign = 'left';
+          c.textBaseline = 'alphabetic';
+          c.fillStyle = '#f5efe8';
+          c.font = '600 22px "IBM Plex Sans", system-ui, sans-serif';
+          c.fillText(row.title, rx + 28, row.y + 48);
+
+          c.fillStyle = '#a89b8e';
+          c.font = '400 17px "IBM Plex Sans", system-ui, sans-serif';
+          c.fillText(row.subtitle, rx + 28, row.y + 82);
+
+          // Right badge pill
+          c.font = row.mono
+            ? '500 17px ui-monospace, SFMono-Regular, Menlo, monospace'
+            : '500 17px "IBM Plex Sans", system-ui, sans-serif';
+          const pillTextW = c.measureText(row.pill).width;
+          const pw = Math.max(126, pillTextW + 36);
+          const ph = 42;
+          const px = rx + rw - pw - 24;
+          const py = row.y + (rh - ph) / 2;
+
+          drawRoundedRect(c, px, py, pw, ph, 8);
+          c.fillStyle = '#251d18';
+          c.fill();
+          c.strokeStyle = 'rgba(216, 207, 198, 0.14)';
+          c.lineWidth = 1;
+          c.stroke();
+
+          c.fillStyle = '#e4dcd3';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(row.pill, px + pw / 2, py + ph / 2 + 1);
+        });
+
+        c.restore();
+        return off;
+      }
+
+      function createInitialSampleAnnotations() {
+        return [
+          {
+            type: 'rectangle',
+            x: 174,
+            y: 166,
+            w: 932,
+            h: 118,
+            color: '#d98a55',
+            lineWidth: 4
+          },
+          {
+            type: 'step',
+            x: 176,
+            y: 168,
+            color: '#d98a55'
+          },
+          {
+            type: 'blackout',
+            x: 808,
+            y: 348,
+            w: 274,
+            h: 50
+          },
+          {
+            type: 'arrow',
+            x1: 696,
+            y1: 422,
+            x2: 798,
+            y2: 374,
+            color: '#d98a55',
+            lineWidth: 5
+          },
+          {
+            type: 'step',
+            x: 1104,
+            y: 464,
+            color: '#d98a55'
+          },
+          {
+            type: 'text',
+            x: 184,
+            y: 598,
+            text: 'Redacted before sharing',
+            color: '#120d0a'
+          }
+        ];
+      }
+
+      function cloneCanvas(src) {
+        const copy = document.createElement('canvas');
+        copy.width = src.width;
+        copy.height = src.height;
+        copy.getContext('2d').drawImage(src, 0, 0);
+        return copy;
+      }
+
+      function cloneAnnotations(list) {
+        return list.map((item) => {
+          if (item.type === 'pen') {
+            return { ...item, points: item.points.map((p) => ({ x: p.x, y: p.y })) };
+          }
+          return { ...item };
+        });
+      }
+
+      function pushHistory() {
+        history = history.slice(0, historyIndex + 1);
+        history.push({
+          base: cloneCanvas(baseCanvas),
+          annotations: cloneAnnotations(annotations)
+        });
+        if (history.length > 40) {
+          history.shift();
+        }
+        historyIndex = history.length - 1;
+        updateHistoryButtons();
+      }
+
+      function restoreHistory(idx) {
+        if (idx < 0 || idx >= history.length) return;
+        historyIndex = idx;
+        const snap = history[historyIndex];
+        baseCanvas = cloneCanvas(snap.base);
+        annotations = cloneAnnotations(snap.annotations);
+        syncCanvasSize();
+        render();
+        updateHistoryButtons();
+      }
+
+      function updateHistoryButtons() {
+        undoBtn.disabled = historyIndex <= 0;
+        redoBtn.disabled = historyIndex >= history.length - 1;
+      }
+
+      function syncCanvasSize() {
+        canvas.width = baseCanvas.width;
+        canvas.height = baseCanvas.height;
+        dimsEl.textContent = baseCanvas.width + ' × ' + baseCanvas.height;
+        applyZoomLayout();
+      }
+
+      function computeFitScale() {
+        const availW = Math.max(200, viewport.clientWidth - 48);
+        const availH = Math.max(180, viewport.clientHeight - 84);
+        const scale = Math.min(availW / baseCanvas.width, availH / baseCanvas.height, 1);
+        return Math.max(0.15, scale);
+      }
+
+      function applyZoomLayout() {
+        if (zoomMode === 'fit') {
+          zoomScale = computeFitScale();
+        }
+        const displayW = Math.round(baseCanvas.width * zoomScale);
+        const displayH = Math.round(baseCanvas.height * zoomScale);
+        canvas.style.width = displayW + 'px';
+        canvas.style.height = displayH + 'px';
+        zoomValueEl.textContent = Math.round(zoomScale * 100) + '%';
+      }
+
+      function setZoom(newScale) {
+        zoomMode = 'manual';
+        zoomScale = Math.min(8, Math.max(0.25, newScale));
+        applyZoomLayout();
+      }
+
+      function fitZoom() {
+        zoomMode = 'fit';
+        applyZoomLayout();
+      }
+
+      function measureTextBox(ann) {
+        ctx.save();
+        ctx.font = '600 22px "IBM Plex Sans", system-ui, sans-serif';
+        const metrics = ctx.measureText(ann.text);
+        ctx.restore();
+        const padX = 16;
+        const padY = 10;
+        const w = Math.max(60, metrics.width + padX * 2);
+        const h = 24 + padY * 2;
+        return { x: ann.x, y: ann.y - h / 2, w, h };
+      }
+
+      function drawArrow(context, x1, y1, x2, y2, color, lineWidth) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.min(28, Math.max(14, len * 0.28));
+
+        context.save();
+        context.strokeStyle = color;
+        context.fillStyle = color;
+        context.lineWidth = lineWidth || 5;
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+
+        context.beginPath();
+        context.moveTo(x1, y1);
+        context.lineTo(x2 - Math.cos(angle) * (headLen * 0.45), y2 - Math.sin(angle) * (headLen * 0.45));
+        context.stroke();
+
+        context.beginPath();
+        context.moveTo(x2, y2);
+        context.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        context.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        context.closePath();
+        context.fill();
+        context.restore();
+      }
+
+      function drawAnnotation(context, ann, stepCounter) {
+        if (ann.type === 'rectangle') {
+          const x = ann.w >= 0 ? ann.x : ann.x + ann.w;
+          const y = ann.h >= 0 ? ann.y : ann.y + ann.h;
+          const w = Math.abs(ann.w);
+          const h = Math.abs(ann.h);
+          context.save();
+          context.strokeStyle = ann.color;
+          context.lineWidth = ann.lineWidth || 4;
+          drawRoundedRect(context, x, y, w, h, 10);
+          context.stroke();
+          context.restore();
+        } else if (ann.type === 'blackout') {
+          const x = ann.w >= 0 ? ann.x : ann.x + ann.w;
+          const y = ann.h >= 0 ? ann.y : ann.y + ann.h;
+          const w = Math.abs(ann.w);
+          const h = Math.abs(ann.h);
+          context.save();
+          context.fillStyle = '#000000';
+          drawRoundedRect(context, x, y, w, h, 4);
+          context.fill();
+          context.restore();
+        } else if (ann.type === 'arrow') {
+          drawArrow(context, ann.x1, ann.y1, ann.x2, ann.y2, ann.color, ann.lineWidth || 5);
+        } else if (ann.type === 'pen') {
+          if (!ann.points || ann.points.length < 2) return;
+          context.save();
+          context.strokeStyle = ann.color;
+          context.lineWidth = ann.lineWidth || 4.5;
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+          context.beginPath();
+          context.moveTo(ann.points[0].x, ann.points[0].y);
+          for (let i = 1; i < ann.points.length; i++) {
+            context.lineTo(ann.points[i].x, ann.points[i].y);
+          }
+          context.stroke();
+          context.restore();
+        } else if (ann.type === 'emoji') {
+          context.save();
+          const size = ann.size || 54;
+          context.font = size + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.fillText(ann.emoji, ann.x, ann.y);
+          context.restore();
+        } else if (ann.type === 'step') {
+          const radius = 19;
+          context.save();
+          context.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          context.shadowBlur = 10;
+          context.shadowOffsetY = 3;
+          context.beginPath();
+          context.arc(ann.x, ann.y, radius, 0, Math.PI * 2);
+          context.fillStyle = ann.color;
+          context.fill();
+          context.restore();
+
+          context.save();
+          context.fillStyle = ann.color === '#ffffff' ? '#120d0a' : '#120d0a';
+          context.font = '700 18px "IBM Plex Sans", system-ui, sans-serif';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.fillText(String(stepCounter), ann.x, ann.y + 1);
+          context.restore();
+        } else if (ann.type === 'text') {
+          if (!ann.text) return;
+          const box = measureTextBox(ann);
+          context.save();
+          context.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          context.shadowBlur = 12;
+          context.shadowOffsetY = 4;
+          drawRoundedRect(context, box.x, box.y, box.w, box.h, 8);
+          context.fillStyle = '#ffffff';
+          context.fill();
+          context.restore();
+
+          context.save();
+          context.fillStyle = ann.color || '#120d0a';
+          context.font = '600 22px "IBM Plex Sans", system-ui, sans-serif';
+          context.textAlign = 'left';
+          context.textBaseline = 'middle';
+          context.fillText(ann.text, box.x + 16, box.y + box.h / 2 + 1);
+          context.restore();
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(baseCanvas, 0, 0);
+
+        let stepNum = 0;
+        for (let i = 0; i < annotations.length; i++) {
+          const ann = annotations[i];
+          if (i === editingTextIndex) continue;
+          if (ann.type === 'step') {
+            stepNum += 1;
+            drawAnnotation(ctx, ann, stepNum);
+          } else {
+            drawAnnotation(ctx, ann, stepNum);
+          }
+        }
+
+        if (draftAnnotation) {
+          if (draftAnnotation.type === 'crop') {
+            const x = draftAnnotation.w >= 0 ? draftAnnotation.x : draftAnnotation.x + draftAnnotation.w;
+            const y = draftAnnotation.h >= 0 ? draftAnnotation.y : draftAnnotation.y + draftAnnotation.h;
+            const w = Math.abs(draftAnnotation.w);
+            const h = Math.abs(draftAnnotation.h);
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, canvas.width, y);
+            ctx.fillRect(0, y + h, canvas.width, canvas.height - (y + h));
+            ctx.fillRect(0, y, x, h);
+            ctx.fillRect(x + w, y, canvas.width - (x + w), h);
+            ctx.strokeStyle = '#d98a55';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.strokeRect(x, y, w, h);
+            ctx.restore();
+          } else {
+            drawAnnotation(ctx, draftAnnotation, stepNum + 1);
+          }
+        }
+      }
+
+      function getCanvasPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (evt.clientX - rect.left) * scaleX)),
+          y: Math.max(0, Math.min(canvas.height, (evt.clientY - rect.top) * scaleY))
+        };
+      }
+
+      function findEmojiAt(pt) {
+        for (let i = annotations.length - 1; i >= 0; i--) {
+          const ann = annotations[i];
+          if (ann.type === 'emoji') {
+            const r = (ann.size || 54) * 0.55;
+            if (Math.hypot(pt.x - ann.x, pt.y - ann.y) <= r) {
+              return i;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function findTextAt(pt) {
+        for (let i = annotations.length - 1; i >= 0; i--) {
+          const ann = annotations[i];
+          if (ann.type === 'text') {
+            const box = measureTextBox(ann);
+            if (pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h) {
+              return i;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function openTextEditor(pt, existingIndex) {
+        editingTextIndex = existingIndex;
+        editingTextPos = { x: pt.x, y: pt.y };
+
+        const existing = existingIndex >= 0 ? annotations[existingIndex] : null;
+        textEditor.value = existing ? existing.text : '';
+        textEditor.style.color = existing ? existing.color : activeTextColor;
+
+        const rect = canvas.getBoundingClientRect();
+        const cssX = (pt.x / canvas.width) * rect.width;
+        const cssY = (pt.y / canvas.height) * rect.height;
+
+        textEditor.style.left = Math.max(8, Math.min(rect.width - 180, cssX)) + 'px';
+        textEditor.style.top = Math.max(8, Math.min(rect.height - 44, cssY - 18)) + 'px';
+        textEditor.style.display = 'block';
+        render();
+        setTimeout(() => {
+          textEditor.focus();
+          textEditor.select();
+        }, 0);
+      }
+
+      function commitTextEditor(cancel) {
+        if (textEditor.style.display !== 'block') return;
+        const val = textEditor.value.trim();
+        textEditor.style.display = 'none';
+
+        if (!cancel) {
+          if (editingTextIndex >= 0) {
+            if (val === '') {
+              annotations.splice(editingTextIndex, 1);
+            } else {
+              annotations[editingTextIndex].text = val;
+            }
+            pushHistory();
+          } else if (val !== '' && editingTextPos) {
+            annotations.push({
+              type: 'text',
+              x: editingTextPos.x,
+              y: editingTextPos.y,
+              text: val,
+              color: activeTextColor
+            });
+            pushHistory();
+          }
+        }
+
+        editingTextIndex = -1;
+        editingTextPos = null;
+        render();
+      }
+
+      textEditor.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitTextEditor(false);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          commitTextEditor(true);
+        }
+      });
+
+      textEditor.addEventListener('blur', () => {
+        commitTextEditor(false);
+      });
+
+      function applyCrop(x, y, w, h) {
+        const cx = Math.max(0, Math.round(w >= 0 ? x : x + w));
+        const cy = Math.max(0, Math.round(h >= 0 ? y : y + h));
+        const cw = Math.min(baseCanvas.width - cx, Math.round(Math.abs(w)));
+        const ch = Math.min(baseCanvas.height - cy, Math.round(Math.abs(h)));
+        if (cw < 24 || ch < 24) return;
+
+        // Flatten current visual state into cropped base canvas so annotations clip cleanly
+        const flat = document.createElement('canvas');
+        flat.width = baseCanvas.width;
+        flat.height = baseCanvas.height;
+        const fctx = flat.getContext('2d');
+        fctx.drawImage(baseCanvas, 0, 0);
+        let stepNum = 0;
+        for (const ann of annotations) {
+          if (ann.type === 'step') {
+            stepNum += 1;
+            drawAnnotation(fctx, ann, stepNum);
+          } else {
+            drawAnnotation(fctx, ann, stepNum);
+          }
+        }
+
+        const cropped = document.createElement('canvas');
+        cropped.width = cw;
+        cropped.height = ch;
+        cropped.getContext('2d').drawImage(flat, cx, cy, cw, ch, 0, 0, cw, ch);
+
+        baseCanvas = cropped;
+        annotations = [];
+        syncCanvasSize();
+        pushHistory();
+        render();
+      }
+
+      function rotateCanvas(clockwise) {
+        // Flatten annotations onto base canvas before rotating so everything rotates seamlessly
+        const flat = document.createElement('canvas');
+        flat.width = baseCanvas.width;
+        flat.height = baseCanvas.height;
+        const fctx = flat.getContext('2d');
+        fctx.drawImage(baseCanvas, 0, 0);
+        let stepNum = 0;
+        for (const ann of annotations) {
+          if (ann.type === 'step') {
+            stepNum += 1;
+            drawAnnotation(fctx, ann, stepNum);
+          } else {
+            drawAnnotation(fctx, ann, stepNum);
+          }
+        }
+
+        const rotated = document.createElement('canvas');
+        rotated.width = flat.height;
+        rotated.height = flat.width;
+        const rctx = rotated.getContext('2d');
+        rctx.translate(rotated.width / 2, rotated.height / 2);
+        rctx.rotate((clockwise ? 90 : -90) * Math.PI / 180);
+        rctx.drawImage(flat, -flat.width / 2, -flat.height / 2);
+
+        baseCanvas = rotated;
+        annotations = [];
+        syncCanvasSize();
+        pushHistory();
+        render();
+      }
+
+      function setTool(tool) {
+        if (!TOOL_HINTS[tool]) return;
+        activeTool = tool;
+        toolButtons.forEach((btn) => {
+          btn.classList.toggle('sm-active', btn.dataset.tool === tool);
+        });
+        toolHintEl.textContent = TOOL_HINTS[tool];
+        canvas.style.cursor = tool === 'text' ? 'text' : tool === 'step' ? 'pointer' : 'crosshair';
+      }
+
+      function setColor(color) {
+        activeColor = color;
+        if (activeTool === 'text') {
+          activeTextColor = color === '#ffffff' ? '#120d0a' : color;
+        }
+        swatchButtons.forEach((btn) => {
+          btn.classList.toggle('sm-active', btn.dataset.color === color);
+        });
+      }
+
+      function setEmoji(emoji) {
+        activeEmoji = emoji;
+        emojiCurrent.textContent = emoji;
+        emojiOptions.forEach((opt) => {
+          opt.classList.toggle('sm-active', opt.dataset.emoji === emoji);
+        });
+        emojiPopover.classList.remove('sm-open');
+        setTool('emoji');
+      }
+
+      // Pointer events on canvas
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        if (textEditor.style.display === 'block') {
+          commitTextEditor(false);
+        }
+        hideNotice();
+        const pt = getCanvasPoint(e);
+
+        if (activeTool === 'text') {
+          e.preventDefault();
+          const hitText = findTextAt(pt);
+          if (hitText >= 0) {
+            openTextEditor({ x: annotations[hitText].x, y: annotations[hitText].y }, hitText);
+          } else {
+            openTextEditor(pt, -1);
+          }
+          return;
+        }
+
+        if (activeTool === 'step') {
+          annotations.push({
+            type: 'step',
+            x: pt.x,
+            y: pt.y,
+            color: activeColor
+          });
+          pushHistory();
+          render();
+          return;
+        }
+
+        if (activeTool === 'emoji') {
+          const hitEmoji = findEmojiAt(pt);
+          if (hitEmoji >= 0) {
+            draggingEmojiIndex = hitEmoji;
+            emojiDragOffset = {
+              x: pt.x - annotations[hitEmoji].x,
+              y: pt.y - annotations[hitEmoji].y
+            };
+            isDrawing = true;
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        isDrawing = true;
+        startPt = pt;
+        currentPt = pt;
+        canvas.setPointerCapture(e.pointerId);
+
+        if (activeTool === 'pen') {
+          draftAnnotation = {
+            type: 'pen',
+            color: activeColor,
+            lineWidth: 4.5,
+            points: [pt]
+          };
+        } else if (activeTool === 'arrow') {
+          draftAnnotation = {
+            type: 'arrow',
+            x1: pt.x,
+            y1: pt.y,
+            x2: pt.x,
+            y2: pt.y,
+            color: activeColor,
+            lineWidth: 5
+          };
+        } else if (activeTool === 'rectangle') {
+          draftAnnotation = {
+            type: 'rectangle',
+            x: pt.x,
+            y: pt.y,
+            w: 0,
+            h: 0,
+            color: activeColor,
+            lineWidth: 4
+          };
+        } else if (activeTool === 'blackout') {
+          draftAnnotation = {
+            type: 'blackout',
+            x: pt.x,
+            y: pt.y,
+            w: 0,
+            h: 0
+          };
+        } else if (activeTool === 'crop') {
+          draftAnnotation = {
+            type: 'crop',
+            x: pt.x,
+            y: pt.y,
+            w: 0,
+            h: 0
+          };
+        } else if (activeTool === 'emoji') {
+          draftAnnotation = {
+            type: 'emoji',
+            emoji: activeEmoji,
+            x: pt.x,
+            y: pt.y,
+            size: 54
+          };
+        }
+        render();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        const pt = getCanvasPoint(e);
+        currentPt = pt;
+
+        if (draggingEmojiIndex >= 0) {
+          annotations[draggingEmojiIndex].x = pt.x - emojiDragOffset.x;
+          annotations[draggingEmojiIndex].y = pt.y - emojiDragOffset.y;
+          render();
+          return;
+        }
+
+        if (!draftAnnotation) return;
+        if (draftAnnotation.type === 'pen') {
+          draftAnnotation.points.push(pt);
+        } else if (draftAnnotation.type === 'arrow') {
+          draftAnnotation.x2 = pt.x;
+          draftAnnotation.y2 = pt.y;
+        } else if (draftAnnotation.type === 'rectangle' || draftAnnotation.type === 'blackout' || draftAnnotation.type === 'crop') {
+          draftAnnotation.w = pt.x - startPt.x;
+          draftAnnotation.h = pt.y - startPt.y;
+        } else if (draftAnnotation.type === 'emoji') {
+          const dist = Math.hypot(pt.x - startPt.x, pt.y - startPt.y);
+          draftAnnotation.size = Math.max(36, Math.min(180, Math.round(dist * 2)));
+        }
+        render();
+      });
+
+      function finishPointer(e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        try {
+          if (e && e.pointerId !== undefined) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+
+        if (draggingEmojiIndex >= 0) {
+          draggingEmojiIndex = -1;
+          pushHistory();
+          render();
+          return;
+        }
+
+        if (!draftAnnotation) return;
+        const draft = draftAnnotation;
+        draftAnnotation = null;
+
+        if (draft.type === 'crop') {
+          applyCrop(draft.x, draft.y, draft.w, draft.h);
+          return;
+        }
+
+        if (draft.type === 'arrow' && Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) < 6) {
+          render();
+          return;
+        }
+        if ((draft.type === 'rectangle' || draft.type === 'blackout') && (Math.abs(draft.w) < 6 || Math.abs(draft.h) < 6)) {
+          render();
+          return;
+        }
+        if (draft.type === 'pen' && draft.points.length < 2) {
+          render();
+          return;
+        }
+
+        annotations.push(draft);
+        pushHistory();
+        render();
+      }
+
+      canvas.addEventListener('pointerup', finishPointer);
+      canvas.addEventListener('pointercancel', finishPointer);
+
+      // Double-click any text annotation with any tool to edit it
+      canvas.addEventListener('dblclick', (e) => {
+        const pt = getCanvasPoint(e);
+        const hitText = findTextAt(pt);
+        if (hitText >= 0) {
+          openTextEditor({ x: annotations[hitText].x, y: annotations[hitText].y }, hitText);
+        }
+      });
+
+      // Toolbar event listeners
+      toolButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+
+      swatchButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setColor(btn.dataset.color));
+      });
+
+      emojiBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        emojiPopover.classList.toggle('sm-open');
+      });
+
+      emojiOptions.forEach((opt) => {
+        opt.addEventListener('click', () => setEmoji(opt.dataset.emoji));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!emojiPopover.contains(e.target) && e.target !== emojiBtn) {
+          emojiPopover.classList.remove('sm-open');
+        }
+      });
+
+      rotateBtn.addEventListener('click', () => rotateCanvas(true));
+      undoBtn.addEventListener('click', () => restoreHistory(historyIndex - 1));
+      redoBtn.addEventListener('click', () => restoreHistory(historyIndex + 1));
+
+      zoomInBtn.addEventListener('click', () => setZoom(zoomScale + 0.25));
+      zoomOutBtn.addEventListener('click', () => setZoom(zoomScale - 0.25));
+      zoomFitBtn.addEventListener('click', fitZoom);
+
+      // Open Image with validation and error notice
+      openBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          showNotice('Could not open "' + file.name + '". Please choose a valid PNG, JPEG, WebP, or GIF image.', false);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => {
+          showNotice('Could not read the selected image file. Keeping your current canvas intact.', false);
+        };
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => {
+            showNotice('The selected file could not be decoded as an image. Please try another PNG or JPEG file.', false);
+          };
+          img.onload = () => {
+            hideNotice();
+            const loaded = document.createElement('canvas');
+            loaded.width = img.naturalWidth || img.width;
+            loaded.height = img.naturalHeight || img.height;
+            loaded.getContext('2d').drawImage(img, 0, 0);
+            baseCanvas = loaded;
+            annotations = [];
+            zoomMode = 'fit';
+            syncCanvasSize();
+            pushHistory();
+            render();
+            showNotice('Loaded "' + file.name + '" (' + loaded.width + ' × ' + loaded.height + ').', true);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Reset to clean preloaded sample screenshot
+      function resetCanvas() {
+        hideNotice();
+        baseCanvas = createSampleBaseCanvas();
+        annotations = [];
+        zoomMode = 'fit';
+        syncCanvasSize();
+        pushHistory();
+        render();
+      }
+
+      resetBtn.addEventListener('click', resetCanvas);
+
+      // Download PNG
+      function downloadPng() {
+        commitTextEditor(false);
+        render();
+        const link = document.createElement('a');
+        link.download = 'snapmark-annotated.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      downloadBtn.addEventListener('click', downloadPng);
+
+      // Command Palette
+      const COMMANDS = [
+        { id: 'tool-crop', label: 'Crop tool', shortcut: 'C', run: () => setTool('crop') },
+        { id: 'tool-arrow', label: 'Arrow tool', shortcut: 'A', run: () => setTool('arrow') },
+        { id: 'tool-rect', label: 'Rectangle tool', shortcut: 'R', run: () => setTool('rectangle') },
+        { id: 'tool-blackout', label: 'Blackout redaction tool', shortcut: 'B', run: () => setTool('blackout') },
+        { id: 'tool-emoji', label: 'Emoji stamp tool', shortcut: 'E', run: () => setTool('emoji') },
+        { id: 'tool-pen', label: 'Pen tool', shortcut: 'P', run: () => setTool('pen') },
+        { id: 'tool-step', label: 'Numbered Step tool', shortcut: 'S', run: () => setTool('step') },
+        { id: 'tool-text', label: 'Text caption tool', shortcut: 'T', run: () => setTool('text') },
+        { id: 'color-copper', label: 'Color: Copper', shortcut: '', run: () => setColor('#d98a55') },
+        { id: 'color-red', label: 'Color: Coral Red', shortcut: '', run: () => setColor('#ef4444') },
+        { id: 'color-amber', label: 'Color: Amber', shortcut: '', run: () => setColor('#f59e0b') },
+        { id: 'color-emerald', label: 'Color: Emerald', shortcut: '', run: () => setColor('#10b981') },
+        { id: 'color-white', label: 'Color: White', shortcut: '', run: () => setColor('#ffffff') },
+        { id: 'rotate-right', label: 'Rotate 90° Right', shortcut: '⌘R', run: () => rotateCanvas(true) },
+        { id: 'rotate-left', label: 'Rotate 90° Left', shortcut: '⌘⇧R', run: () => rotateCanvas(false) },
+        { id: 'undo', label: 'Undo', shortcut: '⌘Z', run: () => restoreHistory(historyIndex - 1) },
+        { id: 'redo', label: 'Redo', shortcut: '⇧⌘Z', run: () => restoreHistory(historyIndex + 1) },
+        { id: 'zoom-in', label: 'Zoom In', shortcut: '⌘+', run: () => setZoom(zoomScale + 0.25) },
+        { id: 'zoom-out', label: 'Zoom Out', shortcut: '⌘−', run: () => setZoom(zoomScale - 0.25) },
+        { id: 'zoom-fit', label: 'Zoom to Fit', shortcut: '⌘0', run: fitZoom },
+        { id: 'open-image', label: 'Open Image...', shortcut: '', run: () => openBtn.click() },
+        { id: 'reset', label: 'Reset Canvas', shortcut: '', run: resetCanvas },
+        { id: 'download', label: 'Download PNG', shortcut: '⌘S', run: downloadPng }
+      ];
+
+      function renderPaletteItems() {
+        const q = paletteInput.value.trim().toLowerCase();
+        filteredCommands = COMMANDS.filter((cmd) =>
+          cmd.label.toLowerCase().includes(q) || cmd.shortcut.toLowerCase().includes(q)
+        );
+        if (paletteSelectedIdx >= filteredCommands.length) {
+          paletteSelectedIdx = 0;
+        }
+        paletteList.innerHTML = '';
+        if (filteredCommands.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.padding = '12px 10px';
+          empty.style.fontSize = '13px';
+          empty.style.color = 'var(--jt-text-mutedmore)';
+          empty.textContent = 'No matching commands.';
+          paletteList.appendChild(empty);
+          return;
+        }
+        filteredCommands.forEach((cmd, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sm-palette-item' + (idx === paletteSelectedIdx ? ' sm-selected' : '');
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', idx === paletteSelectedIdx ? 'true' : 'false');
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = cmd.label;
+          btn.appendChild(labelSpan);
+
+          if (cmd.shortcut) {
+            const kbd = document.createElement('span');
+            kbd.className = 'sm-kbd';
+            kbd.textContent = cmd.shortcut;
+            btn.appendChild(kbd);
+          }
+
+          btn.addEventListener('click', () => {
+            closePalette();
+            cmd.run();
+          });
+          paletteList.appendChild(btn);
+        });
+      }
+
+      function openPalette() {
+        commitTextEditor(false);
+        paletteOpen = true;
+        paletteSelectedIdx = 0;
+        paletteInput.value = '';
+        paletteBackdrop.classList.add('sm-open');
+        renderPaletteItems();
+        paletteInput.focus();
+      }
+
+      function closePalette() {
+        paletteOpen = false;
+        paletteBackdrop.classList.remove('sm-open');
+      }
+
+      commandsPill.addEventListener('click', openPalette);
+      paletteBackdrop.addEventListener('click', (e) => {
+        if (e.target === paletteBackdrop) closePalette();
+      });
+
+      paletteInput.addEventListener('input', () => {
+        paletteSelectedIdx = 0;
+        renderPaletteItems();
+      });
+
+      paletteInput.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (filteredCommands.length > 0) {
+            paletteSelectedIdx = (paletteSelectedIdx + 1) % filteredCommands.length;
+            renderPaletteItems();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (filteredCommands.length > 0) {
+            paletteSelectedIdx = (paletteSelectedIdx - 1 + filteredCommands.length) % filteredCommands.length;
+            renderPaletteItems();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const selected = filteredCommands[paletteSelectedIdx];
+          if (selected) {
+            closePalette();
+            selected.run();
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closePalette();
+        }
+      });
+
+      // Global keyboard shortcuts (blocked while typing in any input/textarea/contenteditable)
+      function isTextInputFocused(target) {
+        if (!target) return false;
+        const tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const mod = e.metaKey || e.ctrlKey;
+
+        // Allow Escape to close palette even if focus shifted
+        if (e.key === 'Escape' && paletteOpen) {
+          e.preventDefault();
+          closePalette();
+          return;
+        }
+
+        // Block all tool and command shortcuts while focus is in an input field
+        if (isTextInputFocused(document.activeElement)) {
+          return;
+        }
+
+        const keyLower = e.key.toLowerCase();
+
+        if (mod && keyLower === 'k') {
+          e.preventDefault();
+          if (paletteOpen) {
+            closePalette();
+          } else {
+            openPalette();
+          }
+          return;
+        }
+
+        if (mod && keyLower === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) {
+            restoreHistory(historyIndex + 1);
+          } else {
+            restoreHistory(historyIndex - 1);
+          }
+          return;
+        }
+
+        if (mod && keyLower === 'y') {
+          e.preventDefault();
+          restoreHistory(historyIndex + 1);
+          return;
+        }
+
+        if (mod && keyLower === 'r') {
+          e.preventDefault();
+          rotateCanvas(!e.shiftKey);
+          return;
+        }
+
+        if (mod && (e.key === '=' || e.key === '+')) {
+          e.preventDefault();
+          setZoom(zoomScale + 0.25);
+          return;
+        }
+
+        if (mod && e.key === '-') {
+          e.preventDefault();
+          setZoom(zoomScale - 0.25);
+          return;
+        }
+
+        if (mod && e.key === '0') {
+          e.preventDefault();
+          fitZoom();
+          return;
+        }
+
+        if (mod && keyLower === 's') {
+          e.preventDefault();
+          downloadPng();
+          return;
+        }
+
+        if (!mod && !e.altKey) {
+          const toolMap = {
+            c: 'crop',
+            a: 'arrow',
+            r: 'rectangle',
+            b: 'blackout',
+            e: 'emoji',
+            p: 'pen',
+            s: 'step',
+            t: 'text'
+          };
+          if (toolMap[keyLower]) {
+            e.preventDefault();
+            setTool(toolMap[keyLower]);
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (zoomMode === 'fit') {
+          applyZoomLayout();
+        }
+      });
+
+      // Initialize editor with clean sample screenshot + initial showcase annotations
+      baseCanvas = createSampleBaseCanvas();
+      annotations = createInitialSampleAnnotations();
+      syncCanvasSize();
+      pushHistory();
+      render();
+      setTool('arrow');
+    })();
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
