@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="canonical" href="https://www.jordantranchina.com/">
   <title>Jordan Tranchina | Home</title>
+  <link rel="preload" as="image" type="image/webp"
+    imagesrcset="images/sf-street-640.webp 640w, images/sf-street-960.webp 960w, images/sf-street-1280.webp 1280w, images/sf-street-1920.webp 1920w, images/sf-street-2560.webp 2560w"
+    imagesizes="100vw" fetchpriority="high">
   <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
@@ -226,6 +229,16 @@
   .jt-roll-btn:hover {
     opacity: 0.9;
   }
+
+  .containerCover {
+    aspect-ratio: 1920 / 1439;
+  }
+
+  @media (min-width: 640px) {
+    .containerCover {
+      aspect-ratio: auto;
+    }
+  }
 </style>
 
 <body class="jt-theme overscroll-y-none">
@@ -254,9 +267,16 @@
   <!-- Cover -->
   <div class="containerCover - z-auto relative bg-black items-center sm:h-screen grid grid-cols-9 grid-rows-5">
     <!-- Image -->
-    <img class="col-span-full row-span-full opacity-40 object-cover sm:h-full sm:w-full transition-opacity duration-700" src="images/sf-street.jpg"
-      srcset="images/sf-street.jpg 1280w, images/sf-street-original.jpg 1920w" sizes="(max-width: 1280px) 100vw, 1920px"
-      alt="Aerial view of San Francisco street" loading="lazy" />
+    <picture class="col-span-full row-span-full block w-full sm:h-full">
+      <source type="image/webp"
+        srcset="images/sf-street-640.webp 640w, images/sf-street-960.webp 960w, images/sf-street-1280.webp 1280w, images/sf-street-1920.webp 1920w, images/sf-street-2560.webp 2560w"
+        sizes="100vw">
+      <img class="w-full h-auto sm:h-full opacity-40 object-cover transition-opacity duration-700"
+        src="images/sf-street.jpg"
+        srcset="images/sf-street-640.jpg 640w, images/sf-street-960.jpg 960w, images/sf-street-1280.jpg 1280w, images/sf-street.jpg 1920w"
+        sizes="100vw" width="1920" height="1439" fetchpriority="high" decoding="async"
+        alt="Aerial view of San Francisco street" />
+    </picture>
     <!-- Title -->
     <div class="absolute col-start-2 row-start-2 sm:col-start-3 sm:row-start-3 sm:row-end-4 text-white">
       <div class="space-y-4">
