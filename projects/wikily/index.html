@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/wikily/">
+  <title>Wikily | Realtime coaching on video calls, powered by local wikis</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="Wikily is a local-first macOS overlay that listens on-device during video calls and surfaces the right page from your own markdown wiki, plus grounded Q&amp;A.">
+  <meta property="og:title" content="Wikily" />
+  <meta property="og:description" content="Wikily is a local-first macOS overlay that listens on-device during video calls and surfaces the right page from your own markdown wiki, plus grounded Q&amp;A." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/wikily/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --jt-bg: oklch(0.17 0.014 70);
+      --jt-bg-footer: oklch(0.1 0.012 70);
+      --jt-text: oklch(0.92 0.01 70);
+      --jt-text-muted: oklch(0.8 0.02 70);
+      --jt-text-mutedmore: oklch(0.6 0.02 70);
+      --jt-border: oklch(0.38 0.02 70);
+      --jt-border-soft: oklch(0.32 0.02 70);
+      --jt-card-bg: oklch(0.2 0.016 70);
+      --jt-accent: #d98a55;
+    }
+
+    body {
+      background: var(--jt-bg);
+      color: var(--jt-text);
+    }
+
+    .jt-serif {
+      font-family: "Newsreader", Georgia, serif;
+    }
+
+    .jt-sans {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+    }
+
+    .jt-theme a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .jt-theme a:hover {
+      opacity: 0.75;
+    }
+
+    .jt-social-icon {
+      filter: invert(1) brightness(1.7);
+      opacity: 0.85;
+    }
+
+    .jt-social-icon:hover {
+      opacity: 1;
+    }
+
+    /* Nav */
+    .jt-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 50;
+      background: var(--jt-bg);
+    }
+
+    .jt-nav-links {
+      display: none;
+    }
+
+    .jt-hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 8px;
+    }
+
+    .jt-hamburger span {
+      height: 2px;
+      background: white;
+      display: block;
+    }
+
+    .jt-mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--jt-bg-footer);
+      z-index: 60;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .jt-mobile-menu.jt-open {
+      display: flex;
+    }
+
+    .jt-mobile-menu a {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 24px;
+      color: var(--jt-text);
+      letter-spacing: 0.04em;
+    }
+
+    .jt-mobile-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .jt-nav {
+        height: 88px;
+        padding: 0 56px;
+      }
+
+      .jt-nav-links {
+        display: flex;
+        gap: 40px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: white;
+        font-weight: 500;
+      }
+
+      .jt-hamburger,
+      .jt-mobile-menu {
+        display: none !important;
+      }
+    }
+
+    /* Showcase page typography */
+    .jt-stash-section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 56px;
+    }
+
+    .jt-stash-h2 {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--jt-text);
+      margin-bottom: 16px;
+    }
+
+    .jt-stash-p {
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--jt-text-muted);
+    }
+
+    .jt-stash-p + .jt-stash-p {
+      margin-top: 12px;
+    }
+
+    .jt-stash-list {
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--jt-text-muted);
+      list-style: disc;
+      padding-left: 22px;
+    }
+
+    .jt-stash-list li + li {
+      margin-top: 8px;
+    }
+
+    .jt-theme a.jt-inline-link {
+      color: var(--jt-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .jt-button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .jt-theme a.jt-button {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid var(--jt-accent);
+    }
+
+    .jt-theme a.jt-button-primary {
+      background: var(--jt-accent);
+      color: white;
+    }
+
+    .jt-theme a.jt-button-secondary {
+      color: var(--jt-accent);
+    }
+
+    /* Interactive Demo */
+    #demo {
+      scroll-margin-top: 108px;
+    }
+
+    .jt-demo-card {
+      background: var(--jt-card-bg);
+      border: 1px solid var(--jt-border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .jt-demo-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--jt-border-soft);
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .jt-demo-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--jt-text);
+    }
+
+    .jt-demo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--jt-accent);
+      flex-shrink: 0;
+    }
+
+    .jt-demo-badge {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--jt-text-mutedmore);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--jt-border-soft);
+      background: var(--jt-bg);
+      white-space: nowrap;
+    }
+
+    .jt-demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 900px) {
+      .jt-demo-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .jt-demo-col {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .jt-demo-col-left {
+      justify-content: space-between;
+      border-bottom: 1px solid var(--jt-border-soft);
+    }
+
+    @media (min-width: 900px) {
+      .jt-demo-col-left {
+        border-bottom: none;
+        border-right: 1px solid var(--jt-border-soft);
+      }
+    }
+
+    .jt-demo-col-right {
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .jt-demo-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--jt-text-mutedmore);
+      margin-bottom: 10px;
+    }
+
+    .jt-demo-textarea,
+    .jt-demo-input {
+      width: 100%;
+      border-radius: 8px;
+      background: var(--jt-bg);
+      border: 1px solid var(--jt-border-soft);
+      color: var(--jt-text);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .jt-demo-textarea {
+      resize: vertical;
+      min-height: 112px;
+    }
+
+    .jt-demo-textarea:focus,
+    .jt-demo-input:focus {
+      outline: none;
+      border-color: var(--jt-accent);
+      box-shadow: 0 0 0 1px var(--jt-accent);
+    }
+
+    .jt-demo-textarea::placeholder,
+    .jt-demo-input::placeholder {
+      color: var(--jt-text-mutedmore);
+    }
+
+    .jt-cue-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .jt-cue-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--jt-border-soft);
+      background: transparent;
+      color: var(--jt-text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .jt-cue-btn:hover {
+      border-color: var(--jt-border);
+      color: var(--jt-text);
+    }
+
+    .jt-cue-btn.jt-cue-active {
+      border-color: var(--jt-accent);
+      color: var(--jt-accent);
+      background: rgba(217, 138, 85, 0.12);
+    }
+
+    .jt-note-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .jt-note-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jt-note-filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--jt-accent);
+    }
+
+    .jt-inspect-btn {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--jt-border-soft);
+      background: var(--jt-bg);
+      color: var(--jt-text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .jt-inspect-btn:hover {
+      border-color: var(--jt-accent);
+      color: var(--jt-text);
+    }
+
+    .jt-inspect-btn[hidden] {
+      display: none;
+    }
+
+    .jt-note-box {
+      border-radius: 8px;
+      background: var(--jt-bg);
+      border: 1px solid var(--jt-border-soft);
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--jt-text-muted);
+    }
+
+    .jt-note-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--jt-text);
+      margin-bottom: 6px;
+    }
+
+    .jt-note-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .jt-note-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--jt-text-mutedmore);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--jt-border-soft);
+    }
+
+    .jt-term-hit {
+      background: rgba(217, 138, 85, 0.22);
+      color: var(--jt-text);
+      font-weight: 600;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .jt-note-full {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--jt-border-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--jt-text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .jt-note-full[hidden] {
+      display: none;
+    }
+
+    .jt-ask-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .jt-ask-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: var(--jt-accent);
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .jt-ask-btn:hover {
+      opacity: 0.88;
+    }
+
+    .jt-answer-box {
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--jt-border-soft);
+      padding: 14px 16px;
+    }
+
+    .jt-answer-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--jt-text);
+    }
+
+    .jt-answer-source {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--jt-accent);
+    }
+
+    .jt-answer-source[hidden] {
+      display: none;
+    }
+
+    .jt-status-callout {
+      max-width: 720px;
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: var(--jt-card-bg);
+      border: 1px solid var(--jt-border-soft);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--jt-text-muted);
+    }
+
+    .jt-status-callout strong {
+      color: var(--jt-text);
+    }
+  </style>
+</head>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Header -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 56px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;">
+      <a href="/projects.html">PASSION PROJECTS</a> / WIKILY
+    </div>
+    <h1 class="jt-serif" style="font-size: 48px; font-weight: 500; color: var(--jt-text); line-height: 1.1;">Wikily</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 8px;">Realtime coaching on video calls, powered by local wikis.</div>
+    <p class="jt-stash-p" style="margin-top: 20px;">
+      A local-first macOS overlay that listens on-device during a call and surfaces the right page from your own markdown wiki, plus grounded
+      Q&amp;A for a quick recap or fact-check. Nothing leaves the machine.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="#demo">Try the interactive demo</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/wikily" target="_blank" rel="noopener">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Interactive Demo -->
+  <section id="demo" class="jt-sans jt-stash-section" aria-labelledby="demo-heading">
+    <h2 id="demo-heading" class="jt-serif jt-stash-h2">Interactive demo</h2>
+    <div class="jt-demo-card">
+      <div class="jt-demo-topbar">
+        <div class="jt-demo-brand">
+          <span class="jt-demo-dot" aria-hidden="true"></span>
+          <span>Wikily local overlay</span>
+        </div>
+        <span class="jt-demo-badge">On-device only</span>
+      </div>
+
+      <div class="jt-demo-grid">
+        <!-- Left column: Call transcript -->
+        <div class="jt-demo-col jt-demo-col-left">
+          <div>
+            <label class="jt-demo-label" for="transcript-input">Call transcript</label>
+            <textarea
+              id="transcript-input"
+              class="jt-demo-textarea"
+              rows="4"
+              placeholder="Type or edit a live call cue to match against the sample markdown wiki...">Can you confirm our SOC 2 and data retention policy?</textarea>
+          </div>
+
+          <div>
+            <div class="jt-demo-label">Simulate call cue</div>
+            <div class="jt-cue-row" id="cue-buttons">
+              <button type="button" class="jt-cue-btn jt-cue-active" data-cue="soc2">SOC 2 &amp; data retention</button>
+              <button type="button" class="jt-cue-btn" data-cue="transcription">On-device transcription</button>
+              <button type="button" class="jt-cue-btn" data-cue="pricing">Enterprise pricing</button>
+              <button type="button" class="jt-cue-btn" data-cue="calendar">Calendar reminders</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Matched wiki note & Ask Wikily -->
+        <div class="jt-demo-col jt-demo-col-right">
+          <div>
+            <div class="jt-note-header">
+              <span class="jt-demo-label" style="margin-bottom: 0;">Matched wiki note</span>
+              <div class="jt-note-meta">
+                <span id="matched-filename" class="jt-note-filename">security-and-privacy.md</span>
+                <button
+                  type="button"
+                  id="inspect-note-btn"
+                  class="jt-inspect-btn"
+                  aria-expanded="false"
+                  aria-controls="matched-full-note">Inspect note</button>
+              </div>
+            </div>
+
+            <div class="jt-note-box">
+              <div id="matched-title" class="jt-note-title"></div>
+              <p id="matched-excerpt"></p>
+              <div id="matched-tags" class="jt-note-tags"></div>
+              <pre id="matched-full-note" class="jt-note-full" hidden></pre>
+            </div>
+          </div>
+
+          <div>
+            <label class="jt-demo-label" for="ask-wikily-input">Ask Wikily</label>
+            <form id="ask-wikily-form" class="jt-ask-form">
+              <input
+                id="ask-wikily-input"
+                class="jt-demo-input"
+                type="text"
+                value="Do we retain call audio?"
+                placeholder="Ask a grounded question about the local wiki..." />
+              <button type="submit" class="jt-ask-btn">Ask</button>
+            </form>
+          </div>
+
+          <div class="jt-answer-box" aria-live="polite">
+            <p id="grounded-answer" class="jt-answer-text"></p>
+            <p id="grounded-source" class="jt-answer-source"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Situation -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Situation</h2>
+    <p class="jt-stash-p">
+      During live video calls, looking up a specific detail—a security policy, a pricing tier, a project status, or an architecture note—usually
+      means breaking eye contact, switching windows, and searching through Notion, Obsidian, or local folders while the conversation moves on.
+    </p>
+    <p class="jt-stash-p">
+      Most AI meeting assistants try to solve this by streaming call audio and notes to cloud servers, which is a non-starter for sensitive
+      customer conversations or internal reviews. Wikily was built to keep the entire coaching loop local: fast, quiet, and grounded strictly in
+      your own markdown files.
+    </p>
+  </section>
+
+  <!-- Task -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Task</h2>
+    <p class="jt-stash-p">
+      Build a native, local-first macOS overlay that listens on-device during a video call, proactively surfaces the most relevant page from a
+      folder of plain markdown files without manual search, and answers follow-up questions grounded only in the matched note and live transcript.
+    </p>
+  </section>
+
+  <!-- Action -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Action</h2>
+    <p class="jt-stash-p">
+      I replaced an earlier Tauri/React/TypeScript prototype with a native macOS rewrite in Swift and SwiftUI
+      (<a class="jt-inline-link" href="https://github.com/JordanTranchina/wikily/pull/14" target="_blank" rel="noopener">PR #14</a>),
+      keeping the architecture local-first from audio capture through Q&amp;A:
+    </p>
+    <ul class="jt-stash-list" style="margin-top: 16px;">
+      <li><strong>On-device transcription with Apple's <code>SpeechAnalyzer</code>.</strong> Audio capture and streaming transcription run locally on macOS via Apple's Speech framework. The transcript stays in an in-memory sliding window for the duration of the call and is never written to disk or sent to a cloud speech API.</li>
+      <li><strong>Local TF-IDF markdown matching.</strong> Point Wikily at any folder of markdown files—frontmatter, headings, <code>#tags</code>, and <code>[[wikilinks]]</code> are parsed into a local TF-IDF index with no external embeddings API.</li>
+      <li><strong>Grounded Ask Wikily Q&amp;A.</strong> Quick actions and free-text questions run against Apple's on-device Foundation Models by default, or an explicit local server (Ollama, LM Studio, or llama-server), answering from the matched page and live transcript rather than inventing details.</li>
+      <li><strong>Opt-in calendar reminders.</strong> Connecting a Google or Outlook calendar for one-minute pre-meeting reminders is the single deliberate cloud exception—disabled unless you opt in, and isolated from call audio, transcripts, and wiki matching.</li>
+    </ul>
+  </section>
+
+  <!-- Result -->
+  <section class="jt-sans jt-stash-section">
+    <h2 class="jt-serif jt-stash-h2">Result</h2>
+    <p class="jt-stash-p">
+      The native Swift rewrite merged into <code>master</code> in
+      <a class="jt-inline-link" href="https://github.com/JordanTranchina/wikily/pull/14" target="_blank" rel="noopener">PR #14</a>
+      with <strong>250 tests across 24 suites</strong> covering the wiki engine, audio capture, transcription, matching, chat, settings, and
+      overlay geometry (tracked in
+      <a class="jt-inline-link" href="https://github.com/JordanTranchina/wikily/blob/master/docs/NATIVE_REWRITE_ROADMAP.md" target="_blank" rel="noopener">NATIVE_REWRITE_ROADMAP.md</a>).
+    </p>
+    <div class="jt-status-callout">
+      <strong>Current status:</strong> No GitHub Release binary is published yet, and Sparkle CI auto-update releases along with hands-on
+      verification checks (such as full-screen Zoom/Spaces behavior and real local-server checks) remain unverified. Until a signed release is
+      ready, you can try the in-page simulator above or build the Xcode project from source on
+      <a class="jt-inline-link" href="https://github.com/JordanTranchina/wikily" target="_blank" rel="noopener">GitHub</a>.
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="jt-sans jt-stash-section" style="padding-bottom: 96px;">
+    <h2 class="jt-serif jt-stash-h2">Questions or feedback</h2>
+    <p class="jt-stash-p">
+      If you want to talk through the local-first architecture or follow progress on the native macOS build, email
+      <a class="jt-inline-link" href="mailto:jordan12522@gmail.com">jordan12522@gmail.com</a> or check out the repository on
+      <a class="jt-inline-link" href="https://github.com/JordanTranchina/wikily" target="_blank" rel="noopener">GitHub</a>.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Interactive Demo Script (100% client-side, zero network calls) -->
+  <script>
+    (function () {
+      var WIKI_NOTES = [
+        {
+          id: "soc2",
+          filename: "security-and-privacy.md",
+          title: "Security & Data Retention Policy",
+          tags: ["#security", "#soc2", "#privacy"],
+          summary:
+            "We maintain SOC 2 Type II compliance. All audio processing and wiki indexing run locally on macOS with zero cloud audio retention—raw call audio is never uploaded or stored on disk.",
+          markdown:
+            "---\ntitle: Security & Data Retention Policy\nstatus: Verified\ntags: [security, soc2, privacy]\n---\n\n# Security & Data Retention Policy\n\n- We maintain SOC 2 Type II compliance across customer workflows.\n- All audio processing and wiki indexing run locally on macOS with zero cloud audio retention.\n- Raw call audio is never uploaded, stored on disk, or sent to third-party servers.\n- The live transcript lives only in an in-memory sliding window while the call is active.\n- Related: [[speech-analyzer-transcription]] and [[calendar-reminders]]."
+        },
+        {
+          id: "transcription",
+          filename: "speech-analyzer-transcription.md",
+          title: "On-Device SpeechAnalyzer Transcription",
+          tags: ["#transcription", "#macos", "#on-device"],
+          summary:
+            "Wikily uses Apple's SpeechAnalyzer framework for on-device streaming transcription after a one-time OS-managed model download. Matching runs via a local TF-IDF index with no cloud speech API or embeddings service.",
+          markdown:
+            "---\ntitle: On-Device SpeechAnalyzer Transcription\nstatus: Native Swift\ntags: [transcription, macos, on-device]\n---\n\n# On-Device SpeechAnalyzer Transcription\n\n- Transcription uses Apple's native SpeechAnalyzer framework directly on macOS.\n- After a one-time OS-managed speech model download, calls transcribe completely offline.\n- No cloud speech API exists in the codebase, so audio cannot accidentally leave the Mac.\n- Matched notes are ranked locally with TF-IDF over your markdown folder, and Q&A uses Apple Foundation Models or a local Ollama / LM Studio server."
+        },
+        {
+          id: "pricing",
+          filename: "enterprise-licensing.md",
+          title: "Enterprise Team Licensing & Rollout",
+          tags: ["#pricing", "#enterprise", "#rollout"],
+          summary:
+            "Enterprise teams are licensed per seat at $18/user/month billed annually, including shared Git-synced markdown wikis, SSO-free local deployment, and MDM configuration profiles for 50+ seat rollouts.",
+          markdown:
+            "---\ntitle: Enterprise Team Licensing & Rollout\nstatus: Draft Playbook\ntags: [pricing, enterprise, rollout]\n---\n\n# Enterprise Team Licensing & Rollout\n\n- Annual enterprise billing is $18/user/month per seat.\n- Teams share playbooks through Git-synced markdown wikis with no vendor lock-in.\n- IT admins can distribute configuration profiles via MDM for 50-person or larger teams.\n- Volume discounts apply above 100 seats; pilot evaluations run for 30 days."
+        },
+        {
+          id: "calendar",
+          filename: "calendar-reminders.md",
+          title: "Opt-In Calendar Meeting Reminders",
+          tags: ["#calendar", "#reminders", "#opt-in"],
+          summary:
+            "Connecting a Google or Outlook calendar is completely opt-in and notifies you one minute before meetings with Zoom, Meet, Teams, or Webex links. Calendar sync never touches call audio, transcripts, or wiki notes.",
+          markdown:
+            "---\ntitle: Opt-In Calendar Meeting Reminders\nstatus: Opt-In\ntags: [calendar, reminders, opt-in]\n---\n\n# Opt-In Calendar Meeting Reminders\n\n- Calendar sync is the single deliberate cloud exception in Wikily and stays off unless you connect an account.\n- Supports Google Calendar and Outlook to surface a notification one minute before a scheduled call.\n- Detects Zoom, Google Meet, Microsoft Teams, and Webex links so one tap opens the call and raises the HUD.\n- Calendar sync is strictly isolated from call audio, live transcripts, and local wiki matching."
+        }
+      ];
+
+      var PRESETS = {
+        soc2: {
+          transcript: "Can you confirm our SOC 2 and data retention policy?",
+          question: "Do we retain call audio?"
+        },
+        transcription: {
+          transcript: "How does on-device SpeechAnalyzer transcription work without a cloud API?",
+          question: "Does transcription require a cloud speech API?"
+        },
+        pricing: {
+          transcript: "What does enterprise licensing look like for a 50-person team?",
+          question: "What is the annual enterprise price per seat?"
+        },
+        calendar: {
+          transcript: "Does calendar sync for Zoom reminders ever read my call audio?",
+          question: "Is calendar sync opt-in and isolated from call audio?"
+        }
+      };
+
+      var STOP_WORDS = {
+        a: 1, an: 1, and: 1, are: 1, as: 1, at: 1, be: 1, by: 1, can: 1, do: 1,
+        does: 1, for: 1, from: 1, have: 1, how: 1, i: 1, in: 1, is: 1, it: 1,
+        like: 1, look: 1, me: 1, my: 1, of: 1, on: 1, or: 1, our: 1, that: 1,
+        the: 1, this: 1, to: 1, us: 1, we: 1, what: 1, when: 1, where: 1,
+        which: 1, who: 1, will: 1, with: 1, you: 1, your: 1
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function tokenize(text) {
+        var raw = String(text || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+        var tokens = [];
+        for (var i = 0; i < raw.length; i++) {
+          var t = raw[i];
+          if (t.length < 2 && t !== "2") continue;
+          if (STOP_WORDS[t]) continue;
+          tokens.push(t);
+        }
+        return tokens;
+      }
+
+      // Precompute TF-IDF index over bundled markdown notes
+      var docTermCounts = [];
+      var docLengths = [];
+      var docFreq = {};
+
+      for (var d = 0; d < WIKI_NOTES.length; d++) {
+        var note = WIKI_NOTES[d];
+        var combined = note.title + " " + note.tags.join(" ") + " " + note.summary + " " + note.markdown;
+        var tokens = tokenize(combined);
+        var counts = {};
+        var seen = {};
+        for (var j = 0; j < tokens.length; j++) {
+          var tok = tokens[j];
+          counts[tok] = (counts[tok] || 0) + 1;
+          if (!seen[tok]) {
+            seen[tok] = true;
+            docFreq[tok] = (docFreq[tok] || 0) + 1;
+          }
+        }
+        docTermCounts.push(counts);
+        docLengths.push(tokens.length || 1);
+      }
+
+      function idf(term) {
+        var df = docFreq[term] || 0;
+        if (df === 0) return 0;
+        return Math.log((WIKI_NOTES.length + 1) / (df + 0.5)) + 1;
+      }
+
+      function matchNotes(queryText) {
+        var qTokens = tokenize(queryText);
+        if (qTokens.length === 0) {
+          return { best: null, matchedTerms: [] };
+        }
+
+        var uniqueQuery = [];
+        var seenQ = {};
+        for (var i = 0; i < qTokens.length; i++) {
+          if (!seenQ[qTokens[i]]) {
+            seenQ[qTokens[i]] = true;
+            uniqueQuery.push(qTokens[i]);
+          }
+        }
+
+        var bestNote = null;
+        var bestScore = 0;
+        var bestTerms = [];
+
+        for (var idx = 0; idx < WIKI_NOTES.length; idx++) {
+          var counts = docTermCounts[idx];
+          var score = 0;
+          var hits = [];
+
+          for (var k = 0; k < uniqueQuery.length; k++) {
+            var qTerm = uniqueQuery[k];
+            if (counts[qTerm]) {
+              var tf = counts[qTerm] / docLengths[idx];
+              score += tf * idf(qTerm);
+              hits.push(qTerm);
+            } else if (qTerm.length >= 4) {
+              // Prefix match for simple inflection (e.g., retain -> retention)
+              var keys = Object.keys(counts);
+              for (var m = 0; m < keys.length; m++) {
+                var docTerm = keys[m];
+                if (docTerm.indexOf(qTerm.slice(0, 4)) === 0 && Math.abs(docTerm.length - qTerm.length) <= 5) {
+                  var ptf = counts[docTerm] / docLengths[idx];
+                  score += ptf * idf(docTerm) * 0.65;
+                  hits.push(docTerm);
+                  break;
+                }
+              }
+            }
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestNote = WIKI_NOTES[idx];
+            bestTerms = hits;
+          }
+        }
+
+        if (bestScore <= 0) {
+          return { best: null, matchedTerms: [] };
+        }
+        return { best: bestNote, matchedTerms: bestTerms };
+      }
+
+      function highlightText(text, terms) {
+        var safe = escapeHtml(text);
+        if (!terms || terms.length === 0) return safe;
+
+        var unique = [];
+        var seen = {};
+        for (var i = 0; i < terms.length; i++) {
+          var t = terms[i].toLowerCase();
+          if (t && !seen[t]) {
+            seen[t] = true;
+            unique.push(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+          }
+        }
+        if (unique.length === 0) return safe;
+
+        unique.sort(function (a, b) { return b.length - a.length; });
+        var regex = new RegExp("\\b(" + unique.join("|") + ")\\b", "gi");
+        return safe.replace(regex, '<mark class="jt-term-hit">$1</mark>');
+      }
+
+      function answerQuestion(questionText, preferredNote) {
+        var trimmed = String(questionText || "").trim();
+        if (!trimmed) {
+          return {
+            answer: "Enter a question to query the bundled local wiki notes.",
+            source: null
+          };
+        }
+
+        var match = matchNotes(trimmed);
+        var targetNote = match.best;
+        var queryTokens = tokenize(trimmed);
+
+        if (!targetNote) {
+          return {
+            answer: "No matching note in this sample wiki covers that question. Wikily only answers from your local markdown files rather than inventing details.",
+            source: null
+          };
+        }
+
+        // Score bullet/sentence lines in the matched note to return the most grounded excerpt
+        var lines = targetNote.markdown.split("\n");
+        var candidates = [];
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line || line === "---" || line.indexOf(":") !== -1 && i < 6 || line.indexOf("#") === 0) {
+            continue;
+          }
+          if (line.indexOf("- ") === 0) {
+            line = line.slice(2).trim();
+          }
+          if (line.indexOf("Related:") === 0) continue;
+          candidates.push(line);
+        }
+
+        var scored = [];
+        for (var c = 0; c < candidates.length; c++) {
+          var cTokens = tokenize(candidates[c]);
+          var cScore = 0;
+          for (var q = 0; q < queryTokens.length; q++) {
+            var qt = queryTokens[q];
+            for (var ct = 0; ct < cTokens.length; ct++) {
+              if (cTokens[ct] === qt) {
+                cScore += 2;
+                break;
+              } else if (qt.length >= 4 && cTokens[ct].indexOf(qt.slice(0, 4)) === 0) {
+                cScore += 1;
+                break;
+              }
+            }
+          }
+          scored.push({ line: candidates[c], score: cScore, idx: c });
+        }
+
+        scored.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return a.idx - b.idx;
+        });
+
+        var topLines = [];
+        for (var s = 0; s < scored.length && topLines.length < 2; s++) {
+          if (scored[s].score > 0 || topLines.length === 0) {
+            topLines.push(scored[s].line);
+          }
+        }
+
+        var answerBody = topLines.length > 0 ? topLines.join(" ") : targetNote.summary;
+        return {
+          answer: answerBody,
+          source: targetNote.filename
+        };
+      }
+
+      var transcriptInput = document.getElementById("transcript-input");
+      var cueButtons = document.querySelectorAll(".jt-cue-btn");
+      var matchedFilename = document.getElementById("matched-filename");
+      var matchedTitle = document.getElementById("matched-title");
+      var matchedExcerpt = document.getElementById("matched-excerpt");
+      var matchedTags = document.getElementById("matched-tags");
+      var matchedFullNote = document.getElementById("matched-full-note");
+      var inspectBtn = document.getElementById("inspect-note-btn");
+      var askForm = document.getElementById("ask-wikily-form");
+      var askInput = document.getElementById("ask-wikily-input");
+      var groundedAnswer = document.getElementById("grounded-answer");
+      var groundedSource = document.getElementById("grounded-source");
+
+      var currentMatchedNote = null;
+
+      function setInspectOpen(open) {
+        inspectBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        inspectBtn.textContent = open ? "Hide note" : "Inspect note";
+        matchedFullNote.hidden = !open;
+      }
+
+      function renderTranscriptMatch() {
+        var text = transcriptInput.value;
+        var result = matchNotes(text);
+        currentMatchedNote = result.best;
+
+        if (!result.best) {
+          matchedFilename.textContent = "No match";
+          matchedTitle.textContent = "No matching wiki note";
+          matchedExcerpt.textContent =
+            "No bundled markdown note matches this transcript cue. Try one of the call cues on the left or mention topics like SOC 2, SpeechAnalyzer, enterprise pricing, or calendar reminders.";
+          matchedTags.innerHTML = "";
+          matchedFullNote.textContent = "";
+          setInspectOpen(false);
+          inspectBtn.hidden = true;
+          return;
+        }
+
+        var note = result.best;
+        matchedFilename.textContent = note.filename;
+        matchedTitle.textContent = note.title;
+        matchedExcerpt.innerHTML = highlightText(note.summary, result.matchedTerms);
+
+        var tagHtml = "";
+        for (var i = 0; i < note.tags.length; i++) {
+          tagHtml += '<span class="jt-note-tag">' + escapeHtml(note.tags[i]) + "</span>";
+        }
+        matchedTags.innerHTML = tagHtml;
+        matchedFullNote.textContent = note.markdown;
+        inspectBtn.hidden = false;
+      }
+
+      function renderAnswer() {
+        var res = answerQuestion(askInput.value, currentMatchedNote);
+        groundedAnswer.textContent = res.answer;
+        if (res.source) {
+          groundedSource.textContent = "Source: " + res.source;
+          groundedSource.hidden = false;
+        } else {
+          groundedSource.textContent = "";
+          groundedSource.hidden = true;
+        }
+      }
+
+      function setActiveCueButton(cueKey) {
+        for (var i = 0; i < cueButtons.length; i++) {
+          var btn = cueButtons[i];
+          var isMatch = btn.getAttribute("data-cue") === cueKey;
+          btn.classList.toggle("jt-cue-active", isMatch);
+        }
+      }
+
+      for (var i = 0; i < cueButtons.length; i++) {
+        cueButtons[i].addEventListener("click", function () {
+          var key = this.getAttribute("data-cue");
+          var preset = PRESETS[key];
+          if (!preset) return;
+          setActiveCueButton(key);
+          transcriptInput.value = preset.transcript;
+          askInput.value = preset.question;
+          setInspectOpen(false);
+          renderTranscriptMatch();
+          renderAnswer();
+        });
+      }
+
+      transcriptInput.addEventListener("input", function () {
+        setActiveCueButton(null);
+        renderTranscriptMatch();
+      });
+
+      inspectBtn.addEventListener("click", function () {
+        if (!currentMatchedNote) return;
+        var isOpen = inspectBtn.getAttribute("aria-expanded") === "true";
+        setInspectOpen(!isOpen);
+      });
+
+      askForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        renderAnswer();
+      });
+
+      // Initialize default state
+      renderTranscriptMatch();
+      renderAnswer();
+    })();
+  </script>
+
+  <!-- Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
