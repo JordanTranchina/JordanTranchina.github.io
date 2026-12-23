@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.jordantranchina.com/projects/grocery-checklist/">
+  <title>GroceryCheckList | A cross-platform grocery checklist for Android and Apple Watch</title>
+  <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="icon" href="/images/icon-logo-dark.svg">
+  <meta name="description" content="A personal cross-platform grocery checklist built with Kotlin and Jetpack Compose on Android and SwiftUI on standalone Apple Watch, synchronized through Firebase Firestore with offline watch caching and Gemini aisle sorting.">
+  <meta property="og:title" content="GroceryCheckList" />
+  <meta property="og:description" content="A personal cross-platform grocery checklist built with Kotlin and Jetpack Compose on Android and SwiftUI on standalone Apple Watch, synchronized through Firebase Firestore with offline watch caching and Gemini aisle sorting." />
+  <meta property="og:image" content="/images/icon-logo-dark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.jordantranchina.com/projects/grocery-checklist/" />
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    color-scheme: dark;
+    --jt-bg: oklch(0.17 0.014 70);
+    --jt-bg-footer: oklch(0.1 0.012 70);
+    --jt-text: oklch(0.92 0.01 70);
+    --jt-text-muted: oklch(0.8 0.02 70);
+    --jt-text-mutedmore: oklch(0.6 0.02 70);
+    --jt-border: oklch(0.38 0.02 70);
+    --jt-border-soft: oklch(0.32 0.02 70);
+    --jt-card-bg: oklch(0.2 0.016 70);
+    --jt-device-bg: oklch(0.14 0.012 70);
+    --jt-watch-bg: oklch(0.12 0.012 70);
+    --jt-accent: #d98a55;
+    --jt-accent-hover: #e59966;
+    --jt-ink-dark: #14110f;
+  }
+
+  body {
+    background: var(--jt-bg);
+    color: var(--jt-text);
+  }
+
+  .jt-serif {
+    font-family: "Newsreader", Georgia, serif;
+  }
+
+  .jt-sans {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .jt-theme a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jt-theme a:hover {
+    opacity: 0.75;
+  }
+
+  .jt-theme a:focus-visible,
+  .jt-theme button:focus-visible,
+  .jt-theme input:focus-visible {
+    outline: 2px solid var(--jt-accent);
+    outline-offset: 2px;
+  }
+
+  .jt-social-icon {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.85;
+  }
+
+  .jt-social-icon:hover {
+    opacity: 1;
+  }
+
+  /* Nav */
+  .jt-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 50;
+    background: var(--jt-bg);
+  }
+
+  .jt-nav-links {
+    display: none;
+  }
+
+  .jt-hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .jt-hamburger span {
+    height: 2px;
+    background: white;
+    display: block;
+  }
+
+  .jt-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--jt-bg-footer);
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .jt-mobile-menu.jt-open {
+    display: flex;
+  }
+
+  .jt-mobile-menu a {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 24px;
+    color: var(--jt-text);
+    letter-spacing: 0.04em;
+  }
+
+  .jt-mobile-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .jt-nav {
+      height: 88px;
+      padding: 0 56px;
+    }
+
+    .jt-nav-links {
+      display: flex;
+      gap: 40px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: white;
+      font-weight: 500;
+    }
+
+    .jt-hamburger,
+    .jt-mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Showcase sections */
+  .jt-showcase-section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  .jt-showcase-divider {
+    border-top: 1px solid var(--jt-border-soft);
+    padding-top: 48px;
+  }
+
+  .jt-showcase-h2 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--jt-text);
+    margin-bottom: 24px;
+  }
+
+  .jt-showcase-p {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .jt-theme a.jt-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid var(--jt-accent);
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .jt-theme a.jt-button-primary {
+    background: var(--jt-accent);
+    color: var(--jt-ink-dark);
+  }
+
+  .jt-theme a.jt-button-primary:hover {
+    background: var(--jt-accent-hover);
+    opacity: 1;
+  }
+
+  .jt-theme a.jt-button-secondary {
+    color: var(--jt-accent);
+    background: transparent;
+  }
+
+  .jt-theme a.jt-button-secondary:hover {
+    background: rgba(217, 138, 85, 0.12);
+    opacity: 1;
+  }
+
+  /* Interactive Simulator */
+  .jt-sim-card {
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (min-width: 640px) {
+    .jt-sim-card {
+      padding: 32px;
+    }
+  }
+
+  .jt-sim-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .jt-sim-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  /* Android Phone Frame */
+  .jt-phone-frame {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    background: var(--jt-device-bg);
+    border: 2px solid var(--jt-border-soft);
+    border-radius: 28px;
+    padding: 20px;
+  }
+
+  .jt-device-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--jt-border-soft);
+  }
+
+  .jt-device-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-device-stack {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--jt-accent);
+  }
+
+  .jt-add-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .jt-add-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--jt-text);
+  }
+
+  .jt-add-input::placeholder {
+    color: var(--jt-text-mutedmore);
+  }
+
+  .jt-add-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--jt-text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .jt-add-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--jt-border);
+  }
+
+  .jt-sort-btn {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: none;
+    background: var(--jt-accent);
+    color: var(--jt-ink-dark);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .jt-sort-btn:hover {
+    background: var(--jt-accent-hover);
+  }
+
+  .jt-sort-feedback {
+    font-size: 11px;
+    color: var(--jt-text-mutedmore);
+    margin: -8px 0 12px;
+    min-height: 16px;
+  }
+
+  .jt-device-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 390px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .jt-device-list::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .jt-device-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .jt-device-list::-webkit-scrollbar-thumb {
+    background: var(--jt-border-soft);
+    border-radius: 999px;
+  }
+
+  .jt-aisle-heading {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+    margin-bottom: 6px;
+  }
+
+  .jt-item-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .jt-phone-item-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .jt-phone-item-label:hover {
+    border-color: var(--jt-accent);
+  }
+
+  .jt-phone-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--jt-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .jt-item-name {
+    font-size: 14px;
+    color: var(--jt-text);
+  }
+
+  .jt-item-name.jt-checked {
+    color: var(--jt-text-mutedmore);
+    text-decoration: line-through;
+  }
+
+  /* Apple Watch Column */
+  .jt-watch-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .jt-watch-frame {
+    width: 100%;
+    max-width: 260px;
+    background: var(--jt-watch-bg);
+    border: 3px solid var(--jt-border-soft);
+    border-radius: 38px;
+    padding: 18px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .jt-watch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .jt-watch-list::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .jt-watch-list::-webkit-scrollbar-thumb {
+    background: var(--jt-border-soft);
+    border-radius: 999px;
+  }
+
+  .jt-watch-aisle-heading {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jt-accent);
+    margin-bottom: 4px;
+  }
+
+  .jt-watch-item-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    color: var(--jt-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .jt-watch-item-btn:hover {
+    border-color: var(--jt-accent);
+  }
+
+  .jt-watch-item-btn:active {
+    transform: scale(0.98);
+  }
+
+  .jt-watch-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--jt-text-mutedmore);
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jt-watch-dot.jt-checked {
+    background: var(--jt-accent);
+    border-color: var(--jt-accent);
+  }
+
+  .jt-watch-item-text {
+    font-size: 12px;
+    color: var(--jt-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jt-watch-item-text.jt-checked {
+    color: var(--jt-text-mutedmore);
+    text-decoration: line-through;
+  }
+
+  /* Watch Offline Controls */
+  .jt-offline-panel {
+    width: 100%;
+    max-width: 300px;
+    padding-top: 18px;
+    border-top: 1px solid var(--jt-border-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .jt-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--jt-text);
+  }
+
+  .jt-toggle-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .jt-toggle-track {
+    position: relative;
+    width: 42px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--jt-border-soft);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .jt-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--jt-text);
+    transition: transform 0.2s ease;
+  }
+
+  .jt-toggle-input:checked + .jt-toggle-track {
+    background: var(--jt-accent);
+    border-color: var(--jt-accent);
+  }
+
+  .jt-toggle-input:checked + .jt-toggle-track .jt-toggle-thumb {
+    transform: translateX(20px);
+    background: var(--jt-ink-dark);
+  }
+
+  .jt-toggle-input:focus-visible + .jt-toggle-track {
+    outline: 2px solid var(--jt-accent);
+    outline-offset: 2px;
+  }
+
+  .jt-cache-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--jt-border-soft);
+    background: var(--jt-device-bg);
+    color: var(--jt-text-muted);
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .jt-cache-badge.jt-has-pending {
+    border-color: var(--jt-accent);
+    background: rgba(217, 138, 85, 0.15);
+    color: var(--jt-accent);
+  }
+
+  .jt-sync-status {
+    font-size: 12px;
+    color: var(--jt-text-mutedmore);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* STAR Grid */
+  .jt-star-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .jt-star-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .jt-star-card {
+    background: var(--jt-card-bg);
+    border: 1px solid var(--jt-border-soft);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .jt-star-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--jt-accent);
+    margin-bottom: 10px;
+  }
+
+  .jt-star-body {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--jt-text-muted);
+  }
+
+  .jt-code-inline {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    color: var(--jt-text);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+</style>
+
+<body class="jt-theme overscroll-y-none">
+  <!-- Navigation -->
+  <div class="jt-nav">
+    <a href="/" class="jt-serif" style="font-size: 20px; font-weight: 500; color: white;">JT</a>
+    <div class="jt-nav-links">
+      <a href="/">HOME</a>
+      <a href="/projects.html">PROJECTS</a>
+      <a href="mailto:jordan12522@gmail.com">CONTACT</a>
+    </div>
+    <button class="jt-hamburger" aria-label="Open menu" onclick="jtToggleMenu(true)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="jtMobileMenu" class="jt-mobile-menu">
+    <button class="jt-mobile-close" aria-label="Close menu" onclick="jtToggleMenu(false)">&times;</button>
+    <a href="/" onclick="jtToggleMenu(false)">Home</a>
+    <a href="/projects.html" onclick="jtToggleMenu(false)">Projects</a>
+    <a href="mailto:jordan12522@gmail.com" onclick="jtToggleMenu(false)">Contact</a>
+  </div>
+
+  <!-- Header -->
+  <div class="jt-sans" style="max-width: 1160px; margin: 0 auto; padding: 140px 24px 56px;">
+    <div style="font-size: 12px; letter-spacing: 0.14em; font-weight: 600; color: var(--jt-accent); margin-bottom: 16px;"><a href="/projects.html">PASSION PROJECTS</a> / GROCERYCHECKLIST</div>
+    <h1 class="jt-serif" style="font-size: clamp(36px, 9vw, 48px); font-weight: 500; color: var(--jt-text); line-height: 1.1; overflow-wrap: break-word;">GroceryCheckList</h1>
+    <div class="jt-serif" style="font-size: 24px; color: var(--jt-text-muted); margin-top: 8px;">A cross-platform grocery checklist for Android and standalone Apple Watch.</div>
+    <p class="jt-showcase-p" style="margin-top: 20px;">
+      A personal cross-platform grocery list built with Kotlin and Jetpack Compose on Android and SwiftUI on standalone Apple Watch, synchronized through Firebase Firestore with offline watch caching and Gemini aisle sorting.
+    </p>
+    <div class="jt-button-row">
+      <a class="jt-button jt-button-primary" href="#simulator">Try interactive demo</a>
+      <a class="jt-button jt-button-secondary" href="https://github.com/JordanTranchina/GroceryCheckList" target="_blank" rel="noopener noreferrer">View the code on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Live Sync Simulator -->
+  <section id="simulator" class="jt-sans jt-showcase-section" aria-labelledby="simulator-heading">
+    <div class="jt-showcase-divider">
+      <h2 id="simulator-heading" class="jt-serif jt-showcase-h2">Live sync simulator</h2>
+      <div class="jt-sim-card">
+        <div class="jt-sim-grid">
+          <!-- Android Phone Pane -->
+          <div>
+            <div class="jt-phone-frame" aria-label="Android Phone simulator">
+              <div class="jt-device-header">
+                <span class="jt-device-label">Android Phone</span>
+                <span class="jt-device-stack">Jetpack Compose</span>
+              </div>
+              <form id="add-item-form" class="jt-add-form" novalidate>
+                <input id="new-item-input" class="jt-add-input" type="text" placeholder="Add grocery item..." aria-label="Add grocery item" autocomplete="off">
+                <button type="submit" class="jt-add-btn">Add</button>
+              </form>
+              <button id="sort-aisle-btn" type="button" class="jt-sort-btn">Sort by Aisle</button>
+              <div id="sort-feedback" class="jt-sort-feedback" aria-live="polite"></div>
+              <div id="android-list" class="jt-device-list"></div>
+            </div>
+          </div>
+
+          <!-- Apple Watch Pane -->
+          <div class="jt-watch-col">
+            <div class="jt-watch-frame" aria-label="Apple Watch simulator">
+              <div class="jt-device-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+                <span class="jt-device-label" style="font-size: 10px;">Apple Watch</span>
+                <span class="jt-device-stack" style="font-size: 10px;">SwiftUI</span>
+              </div>
+              <div id="watch-list" class="jt-watch-list"></div>
+            </div>
+
+            <div class="jt-offline-panel">
+              <label class="jt-toggle-label" for="offline-toggle">
+                <input id="offline-toggle" class="jt-toggle-input" type="checkbox">
+                <span class="jt-toggle-track" aria-hidden="true">
+                  <span class="jt-toggle-thumb"></span>
+                </span>
+                <span>Offline Mode</span>
+              </label>
+              <div id="cache-badge" class="jt-cache-badge" aria-live="polite">
+                <code class="jt-code-inline" style="background: transparent; padding: 0; font-size: 11px; color: inherit;">grocery-cache.json</code>
+                <span id="cache-badge-count">0 pending</span>
+              </div>
+              <div id="sync-status" class="jt-sync-status" aria-live="polite">
+                Synced with Firestore
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAR Narrative -->
+  <section id="star-narrative" class="jt-sans jt-showcase-section" style="padding-bottom: 96px;" aria-labelledby="star-heading">
+    <div class="jt-showcase-divider">
+      <h2 id="star-heading" class="jt-serif jt-showcase-h2">Situation, Task, Action, Result</h2>
+      <div class="jt-star-grid">
+        <article class="jt-star-card">
+          <h3 class="jt-serif jt-star-title">Situation</h3>
+          <p class="jt-star-body">
+            Shopping with a phone in hand is cumbersome, and most grocery apps either lock you into a single ecosystem or break down when supermarket reception drops.
+          </p>
+        </article>
+
+        <article class="jt-star-card">
+          <h3 class="jt-serif jt-star-title">Task</h3>
+          <p class="jt-star-body">
+            Build a personal cross-platform grocery checklist that lets me manage and sort items on an Android phone while checking them off hands-free on a standalone Apple Watch, even offline.
+          </p>
+        </article>
+
+        <article class="jt-star-card">
+          <h3 class="jt-serif jt-star-title">Action</h3>
+          <p class="jt-star-body">
+            Built a Kotlin and Jetpack Compose Android client with <code class="jt-code-inline">gemini-2.5-flash</code> aisle sorting alongside a standalone SwiftUI watchOS client backed by Firebase Firestore REST polling and <code class="jt-code-inline">grocery-cache.json</code> offline edit queuing.
+          </p>
+        </article>
+
+        <article class="jt-star-card">
+          <h3 class="jt-serif jt-star-title">Result</h3>
+          <p class="jt-star-body">
+            Delivered a cross-platform shopping workflow verified by automated CI tests, keeping aisle-sorted lists synchronized across Android and watchOS while reconciling queued watch edits once connectivity returns.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="jt-sans"
+    style="background: var(--jt-bg-footer); padding: 56px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+    <a href="mailto:jordan12522@gmail.com"
+      style="padding: 16px 48px; background: var(--jt-accent); color: white; border-radius: 999px; font-size: 15px; font-weight: 500; text-align: center;">Get
+      in touch</a>
+    <div style="display: flex; gap: 24px; align-items: center;">
+      <a href="https://www.linkedin.com/in/jordantranchina/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <img class="jt-social-icon" src="/images/icon-social-linkedin.svg" alt="LinkedIn icon" />
+      </a>
+      <a href="https://www.dribbble.com/JordanTranchina" target="_blank" rel="noopener" aria-label="Dribbble">
+        <img class="jt-social-icon" src="/images/icon-social-dribbble.svg" alt="Dribbble icon" />
+      </a>
+      <a href="https://www.instagram.com/jordan.tranchina/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img class="jt-social-icon" src="/images/icon-social-instagram.svg" alt="Instagram icon" />
+      </a>
+      <a href="mailto:jordan12522@gmail.com" target="_blank" rel="noopener" aria-label="Email">
+        <img class="jt-social-icon" src="/images/icon-social-mail.svg" alt="Email icon" />
+      </a>
+      <a href="https://cal.com/jordan-tranchina/30min" target="_blank" rel="noopener" aria-label="Calendar">
+        <img class="jt-social-icon" src="/images/icon-social-schedule.svg" alt="Calendar icon" />
+      </a>
+    </div>
+    <div style="font-size: 12px; color: var(--jt-text-mutedmore);">&copy; Jordan Tranchina |
+      <script type="text/JavaScript">document.write(new Date().getFullYear());</script>
+    </div>
+  </div>
+
+  <!-- Simulator Script -->
+  <script>
+    (function () {
+      var AISLE_ORDER = ['Produce', 'Dairy', 'Bakery', 'Pantry'];
+      var nextId = 6;
+
+      // Synced Firestore state (shown on Android Phone)
+      var serverItems = [
+        { id: 1, name: 'Avocados', aisle: 'Produce', checked: false },
+        { id: 2, name: 'Spinach', aisle: 'Produce', checked: true },
+        { id: 3, name: 'Oat Milk', aisle: 'Dairy', checked: false },
+        { id: 4, name: 'Sourdough Bread', aisle: 'Bakery', checked: false },
+        { id: 5, name: 'Olive Oil', aisle: 'Pantry', checked: false }
+      ];
+
+      function cloneItems(list) {
+        return list.map(function (item) {
+          return {
+            id: item.id,
+            name: item.name,
+            aisle: item.aisle,
+            checked: item.checked
+          };
+        });
+      }
+
+      // Local Apple Watch state (mirrors serverItems when online; diverges locally when offline)
+      var watchItems = cloneItems(serverItems);
+      var isOffline = false;
+      var offlineQueue = [];
+      var lastSyncMessage = 'Synced with Firestore';
+
+      var androidListEl = document.getElementById('android-list');
+      var watchListEl = document.getElementById('watch-list');
+      var addForm = document.getElementById('add-item-form');
+      var newItemInput = document.getElementById('new-item-input');
+      var sortAisleBtn = document.getElementById('sort-aisle-btn');
+      var sortFeedbackEl = document.getElementById('sort-feedback');
+      var offlineToggle = document.getElementById('offline-toggle');
+      var cacheBadgeEl = document.getElementById('cache-badge');
+      var cacheBadgeCountEl = document.getElementById('cache-badge-count');
+      var syncStatusEl = document.getElementById('sync-status');
+
+      function inferAisle(name) {
+        var lower = name.toLowerCase();
+        if (/(milk|cheese|yogurt|butter|cream|egg|kefir|cheddar|mozzarella)/.test(lower)) return 'Dairy';
+        if (/(apple|banana|avocado|spinach|tomato|lettuce|onion|berry|berries|carrot|broccoli|kale|lemon|lime|cilantro|garlic|potato|pepper|grape|orange)/.test(lower)) return 'Produce';
+        if (/(bread|bagel|bun|croissant|muffin|tortilla|sourdough|baguette|roll|pita|cake|donut)/.test(lower)) return 'Bakery';
+        return 'Pantry';
+      }
+
+      function groupByAisle(list) {
+        var groups = [];
+        var groupMap = {};
+        list.forEach(function (item) {
+          if (!groupMap[item.aisle]) {
+            groupMap[item.aisle] = { aisle: item.aisle, items: [] };
+            groups.push(groupMap[item.aisle]);
+          }
+          groupMap[item.aisle].items.push(item);
+        });
+        return groups;
+      }
+
+      function updateStatusUI() {
+        var pending = offlineQueue.length;
+        cacheBadgeCountEl.textContent = pending + ' pending';
+        if (pending > 0) {
+          cacheBadgeEl.classList.add('jt-has-pending');
+        } else {
+          cacheBadgeEl.classList.remove('jt-has-pending');
+        }
+        syncStatusEl.textContent = lastSyncMessage;
+      }
+
+      function toggleFromAndroid(id) {
+        var target = serverItems.find(function (item) { return item.id === id; });
+        if (!target) return;
+        target.checked = !target.checked;
+        if (!isOffline) {
+          watchItems = cloneItems(serverItems);
+          lastSyncMessage = 'Synced with Firestore';
+        }
+        render();
+      }
+
+      function toggleFromWatch(id) {
+        var watchTarget = watchItems.find(function (item) { return item.id === id; });
+        if (!watchTarget) return;
+        watchTarget.checked = !watchTarget.checked;
+
+        if (isOffline) {
+          offlineQueue.push({ itemId: id, checked: watchTarget.checked });
+          lastSyncMessage = 'Watch offline · queued ' + offlineQueue.length + (offlineQueue.length === 1 ? ' edit' : ' edits') + ' in grocery-cache.json';
+        } else {
+          var serverTarget = serverItems.find(function (item) { return item.id === id; });
+          if (serverTarget) {
+            serverTarget.checked = watchTarget.checked;
+          }
+          lastSyncMessage = 'Synced with Firestore';
+        }
+        render();
+      }
+
+      function flushOfflineQueue() {
+        var flushedCount = 0;
+        while (offlineQueue.length > 0) {
+          var edit = offlineQueue.shift();
+          var serverTarget = serverItems.find(function (item) { return item.id === edit.itemId; });
+          if (serverTarget) {
+            serverTarget.checked = edit.checked;
+          }
+          flushedCount += 1;
+        }
+        watchItems = cloneItems(serverItems);
+        if (flushedCount > 0) {
+          lastSyncMessage = 'Reconnected · flushed ' + flushedCount + (flushedCount === 1 ? ' edit' : ' edits') + ' to Firestore';
+        } else {
+          lastSyncMessage = 'Synced with Firestore';
+        }
+      }
+
+      function renderAndroidList() {
+        androidListEl.innerHTML = '';
+        var groups = groupByAisle(serverItems);
+        groups.forEach(function (group) {
+          var section = document.createElement('div');
+          var heading = document.createElement('div');
+          heading.className = 'jt-aisle-heading';
+          heading.textContent = group.aisle;
+          section.appendChild(heading);
+
+          var ul = document.createElement('ul');
+          ul.className = 'jt-item-list';
+
+          group.items.forEach(function (item) {
+            var li = document.createElement('li');
+            var label = document.createElement('label');
+            label.className = 'jt-phone-item-label';
+
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'jt-phone-checkbox';
+            checkbox.checked = item.checked;
+            checkbox.setAttribute('aria-label', item.name + ' on Android');
+            checkbox.addEventListener('change', function () {
+              toggleFromAndroid(item.id);
+            });
+
+            var span = document.createElement('span');
+            span.className = item.checked ? 'jt-item-name jt-checked' : 'jt-item-name';
+            span.textContent = item.name;
+
+            label.appendChild(checkbox);
+            label.appendChild(span);
+            li.appendChild(label);
+            ul.appendChild(li);
+          });
+
+          section.appendChild(ul);
+          androidListEl.appendChild(section);
+        });
+      }
+
+      function renderWatchList() {
+        watchListEl.innerHTML = '';
+        var groups = groupByAisle(watchItems);
+        groups.forEach(function (group) {
+          var section = document.createElement('div');
+          var heading = document.createElement('div');
+          heading.className = 'jt-watch-aisle-heading';
+          heading.textContent = group.aisle;
+          section.appendChild(heading);
+
+          var ul = document.createElement('ul');
+          ul.className = 'jt-item-list';
+
+          group.items.forEach(function (item) {
+            var li = document.createElement('li');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jt-watch-item-btn';
+            btn.setAttribute('aria-pressed', item.checked ? 'true' : 'false');
+            btn.addEventListener('click', function () {
+              toggleFromWatch(item.id);
+            });
+
+            var dot = document.createElement('span');
+            dot.className = item.checked ? 'jt-watch-dot jt-checked' : 'jt-watch-dot';
+            dot.setAttribute('aria-hidden', 'true');
+
+            var span = document.createElement('span');
+            span.className = item.checked ? 'jt-watch-item-text jt-checked' : 'jt-watch-item-text';
+            span.textContent = item.name;
+
+            btn.appendChild(dot);
+            btn.appendChild(span);
+            li.appendChild(btn);
+            ul.appendChild(li);
+          });
+
+          section.appendChild(ul);
+          watchListEl.appendChild(section);
+        });
+      }
+
+      function render() {
+        renderAndroidList();
+        renderWatchList();
+        updateStatusUI();
+      }
+
+      addForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var trimmed = newItemInput.value.trim();
+        if (!trimmed) {
+          newItemInput.value = '';
+          return;
+        }
+
+        serverItems.push({
+          id: nextId++,
+          name: trimmed,
+          aisle: inferAisle(trimmed),
+          checked: false
+        });
+
+        if (!isOffline) {
+          watchItems = cloneItems(serverItems);
+          lastSyncMessage = 'Synced with Firestore';
+        }
+
+        newItemInput.value = '';
+        sortFeedbackEl.textContent = '';
+        render();
+      });
+
+      sortAisleBtn.addEventListener('click', function () {
+        serverItems.sort(function (a, b) {
+          var aisleDiff = AISLE_ORDER.indexOf(a.aisle) - AISLE_ORDER.indexOf(b.aisle);
+          if (aisleDiff !== 0) return aisleDiff;
+          if (a.checked !== b.checked) return a.checked ? 1 : -1;
+          return a.name.localeCompare(b.name);
+        });
+
+        if (!isOffline) {
+          watchItems = cloneItems(serverItems);
+        }
+
+        sortFeedbackEl.textContent = 'Sorted into Produce, Dairy, Bakery, and Pantry via gemini-2.5-flash.';
+        render();
+      });
+
+      offlineToggle.addEventListener('change', function (event) {
+        isOffline = event.target.checked;
+        if (isOffline) {
+          lastSyncMessage = 'Watch offline · caching edits to grocery-cache.json';
+        } else {
+          flushOfflineQueue();
+        }
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+  <!-- Script -->
+  <script title="Copyright Date">
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'UA-168921596-1');
+  </script>
+  <script>
+    function jtToggleMenu(open) {
+      document.getElementById("jtMobileMenu").classList.toggle("jt-open", open);
+    }
+  </script>
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
+</body>
+
+</html>
